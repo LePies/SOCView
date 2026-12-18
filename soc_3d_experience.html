@@ -335,6 +335,87 @@
   .chart-band-label { fill: #78909c; font: 9px monospace; letter-spacing: 1px; }
   .chart-axis-label { fill: #546e7a; font: 9px monospace; }
 
+  .lab-launch { width: 100%; margin-top: 8px; }
+  #mission-xp { color: var(--amber); font-size: 9px; margin-left: 5px; }
+  #advanced-lab {
+    position: fixed; inset: 0; z-index: 50; padding: 22px; display: none;
+    background: rgba(1, 5, 12, 0.9); backdrop-filter: blur(14px); pointer-events: auto;
+  }
+  #advanced-lab.open { display: flex; }
+  .lab-shell {
+    width: min(1500px, 100%); height: min(900px, 100%); margin: auto;
+    display: grid; grid-template-rows: auto 1fr; overflow: hidden;
+    background: rgba(4, 11, 20, 0.98); border: 1px solid rgba(0,229,255,0.35);
+    border-radius: 12px; box-shadow: 0 0 60px rgba(0,229,255,0.12);
+  }
+  .lab-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 20px; border-bottom: 1px solid var(--border); }
+  .lab-header h2 { color: var(--cyan); font-size: 17px; letter-spacing: 3px; text-transform: uppercase; }
+  .lab-header p { color: #78909c; font-size: 10px; letter-spacing: 1px; margin-top: 5px; }
+  .lab-header-actions { display: flex; align-items: center; gap: 12px; }
+  #lab-mode-badge { color: var(--amber); font: 11px monospace; letter-spacing: 1px; }
+  .lab-close { padding: 8px 12px; color: #cfd8dc; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.15); border-radius: 5px; cursor: pointer; }
+  .lab-close:hover { color: var(--cyan); border-color: var(--cyan); }
+  .lab-body { display: grid; grid-template-columns: 210px 1fr; min-height: 0; }
+  .lab-nav { display: flex; flex-direction: column; gap: 7px; padding: 18px 14px; border-right: 1px solid var(--border); }
+  .lab-nav-button {
+    padding: 12px; text-align: left; color: #90a4ae; cursor: pointer;
+    background: transparent; border: 1px solid transparent; border-radius: 6px;
+    font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .lab-nav-button:hover { color: #cfd8dc; background: rgba(255,255,255,0.03); }
+  .lab-nav-button.active { color: var(--cyan); border-color: var(--border); background: rgba(0,229,255,0.07); }
+  .lab-nav-note { margin-top: auto; padding: 12px 8px; color: #546e7a; font-size: 10px; line-height: 1.7; }
+  .lab-content { min-width: 0; overflow: auto; padding: 20px; }
+  .lab-page { display: none; }
+  .lab-page.active { display: block; }
+  .lab-page-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .lab-page-header h3 { color: #e6faff; font-size: 16px; letter-spacing: 2px; text-transform: uppercase; }
+  .lab-page-header p { color: #78909c; font-size: 11px; margin-top: 5px; }
+  .lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .lab-grid.wide-left { grid-template-columns: minmax(300px, 0.8fr) minmax(400px, 1.2fr); }
+  .lab-card { min-width: 0; padding: 14px; background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; }
+  .lab-card h3 { color: var(--cyan); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+  .lab-card p { color: #90a4ae; font-size: 11px; line-height: 1.6; }
+  .lab-control { margin-bottom: 12px; }
+  .lab-control label { display: flex; justify-content: space-between; gap: 10px; color: #90a4ae; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .lab-control label span { color: var(--cyan); font-family: monospace; }
+  .lab-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .lab-metric { padding: 10px; background: rgba(0,229,255,0.035); border: 1px solid rgba(0,229,255,0.09); border-radius: 5px; }
+  .lab-metric span { display: block; color: #78909c; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+  .lab-metric strong { display: block; color: #e6faff; font: 16px monospace; margin-top: 5px; }
+  .lab-metric small { display: block; color: #78909c; font-size: 9px; margin-top: 4px; }
+  .lab-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lab-action {
+    padding: 9px 12px; color: var(--cyan); cursor: pointer;
+    background: rgba(0,229,255,0.06); border: 1px solid var(--border); border-radius: 5px;
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .lab-action:hover, .lab-action.active { color: #031018; background: var(--cyan); }
+  .lab-action.secondary { color: #b0bec5; border-color: rgba(255,255,255,0.14); background: rgba(255,255,255,0.03); }
+  .lab-chart { width: 100%; height: 340px; display: block; background: rgba(0,0,0,0.18); border: 1px solid rgba(0,229,255,0.1); border-radius: 6px; }
+  .lab-table { width: 100%; border-collapse: collapse; color: #b0bec5; font: 11px monospace; }
+  .lab-table th, .lab-table td { padding: 7px 8px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .lab-table th:first-child, .lab-table td:first-child { text-align: left; }
+  .lab-table th { color: #78909c; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+  .lab-warning { display: none; margin-top: 10px; padding: 9px 11px; color: var(--amber); background: rgba(255,179,0,0.07); border-left: 2px solid var(--amber); font-size: 11px; line-height: 1.5; }
+  .lab-warning.visible { display: block; }
+  .lab-formula { color: var(--cyan); font: 13px/1.7 monospace; overflow-wrap: anywhere; }
+  .lab-note { color: #546e7a; font-size: 10px; line-height: 1.6; margin-top: 10px; }
+  .lab-segment { display: flex; gap: 6px; margin-bottom: 14px; }
+  .lab-segment button { flex: 1; padding: 8px; color: #78909c; cursor: pointer; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; font-size: 10px; }
+  .lab-segment button.active { color: var(--cyan); border-color: var(--cyan); background: rgba(0,229,255,0.08); }
+  .mission-progress { height: 5px; margin: 10px 0 16px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; }
+  .mission-progress div { height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--green)); box-shadow: 0 0 10px var(--cyan); transition: width 0.4s; }
+  .mission-card { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-bottom: 10px; padding: 14px; background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.09); border-radius: 7px; }
+  .mission-card.completed { border-color: rgba(0,230,118,0.35); background: rgba(0,230,118,0.045); }
+  .mission-card h4 { color: #e6faff; font-size: 12px; letter-spacing: 1px; margin-bottom: 5px; }
+  .mission-card p { color: #90a4ae; font-size: 11px; line-height: 1.5; }
+  .mission-card .xp { color: var(--amber); font: 10px monospace; margin-top: 6px; }
+  .mission-check { color: var(--green); font-size: 20px; }
+  #toast-container { position: fixed; top: 22px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .toast { padding: 12px 18px; color: #e6faff; background: rgba(4,20,28,0.96); border: 1px solid var(--green); border-radius: 6px; box-shadow: 0 0 24px rgba(0,230,118,0.2); font-size: 12px; letter-spacing: 1px; animation: toast-in 0.3s ease-out; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+
   @media (max-width: 1100px) {
     #potential-panel { width: 480px; }
     #science-panel { width: 330px; }
@@ -348,6 +429,29 @@
     #science-panel { top: auto; right: 12px; bottom: 250px; left: 12px; width: auto; height: 42vh; }
     #focus-bar { right: 12px; left: 12px; }
     body.focused #potential-panel { display: none; }
+  }
+  @media (max-width: 900px) {
+    #advanced-lab { padding: 8px; }
+    .lab-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .lab-nav { flex-direction: row; overflow-x: auto; padding: 8px; border-right: 0; border-bottom: 1px solid var(--border); }
+    .lab-nav-button { white-space: nowrap; }
+    .lab-nav-note { display: none; }
+    .lab-grid, .lab-grid.wide-left { grid-template-columns: 1fr; }
+    .lab-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lab-content { padding: 12px; }
+    .lab-header p { display: none; }
+  }
+  @media (max-width: 600px) {
+    .lab-header { gap: 8px; padding: 12px; }
+    .lab-header h2 { font-size: 13px; letter-spacing: 2px; }
+    .lab-header-actions { gap: 8px; }
+    .lab-nav { flex-wrap: wrap; overflow-x: visible; gap: 6px; }
+    .lab-nav-button { flex: 1 1 calc(33.333% - 6px); padding: 9px 6px; font-size: 9px; text-align: center; }
+    #lab-mode-badge { display: none; }
+    .lab-close { flex: 0 0 auto; padding: 8px 10px; white-space: nowrap; }
+    .lab-page-header { align-items: flex-start; flex-wrap: wrap; }
+    .lab-metric strong { font-size: 14px; }
+    .toast { max-width: calc(100vw - 32px); text-align: center; }
   }
 </style>
 
@@ -403,6 +507,8 @@
       <div class="mode-btn" id="btn-fuel-micro">Fuel pores</div>
       <div class="mode-btn" id="btn-air-micro">Air pores</div>
     </div>
+    <button class="lab-action lab-launch" id="btn-advanced-lab" type="button">Advanced Lab</button>
+    <button class="lab-action lab-launch secondary" id="btn-missions" type="button">Missions <span id="mission-xp">0 XP</span></button>
   </div>
 
   <div class="control-row">
@@ -462,6 +568,14 @@
     <p id="micro-description"></p>
     <ol class="reaction-steps" id="reaction-steps"></ol>
     <p>Observed TPB events: <span id="reaction-count">0</span></p>
+    <button class="state-card" id="btn-atomic-view" type="button">
+      <strong id="atomic-button-title">Atomic TPB view</strong>
+      <span id="atomic-button-desc">Zoom from pores to the cation lattice, oxide sites and electron-transfer plane.</span>
+    </button>
+    <button class="state-card" id="btn-focus-lab" type="button">
+      <strong>Advanced Lab</strong>
+      <span>Open the coupled solver, IV sweeps, EIS, degradation forecasting and missions without leaving this scale.</span>
+    </button>
     <div class="control-row">
       <label>Microscope Speed <span class="val" id="micro-speed-val">1.0&times;</span></label>
       <input type="range" id="micro-speed-slider" min="10" max="250" value="100">
@@ -498,7 +612,7 @@
     </div>
   </div>
   <div class="tab-page" id="tab-equations" role="tabpanel">
-    <p>Teaching-model equations with live values from the current operating point. Gas compositions are fixed at 50% H&#8322;, 50% H&#8322;O and 21% O&#8322; for this visualization.</p>
+    <p>Reduced-order model equations with live values from the current operating point. Composition, flow, utilization, charge transfer and degradation are coupled through the Advanced Lab.</p>
     <div id="equation-list"></div>
   </div>
 </aside>
@@ -549,6 +663,155 @@
 
 <div id="reaction-flash"></div>
 
+<div id="advanced-lab" class="hud" aria-hidden="true">
+  <div class="lab-shell">
+    <header class="lab-header">
+      <div>
+        <h2>SOC Advanced Laboratory</h2>
+        <p>Coupled reduced-order electrochemistry • multi-scale visualization • interactive analysis</p>
+      </div>
+      <div class="lab-header-actions">
+        <span id="lab-mode-badge">SOFC • 5,000 A/m²</span>
+        <button class="lab-close" id="lab-close" type="button">Close &#215;</button>
+      </div>
+    </header>
+    <div class="lab-body">
+      <nav class="lab-nav">
+        <button class="lab-nav-button active" type="button" data-lab-page="solver">Operating point</button>
+        <button class="lab-nav-button" type="button" data-lab-page="iv">IV &amp; power</button>
+        <button class="lab-nav-button" type="button" data-lab-page="eis">EIS analyzer</button>
+        <button class="lab-nav-button" type="button" data-lab-page="degradation">Degradation</button>
+        <button class="lab-nav-button" type="button" data-lab-page="missions">Guided missions</button>
+        <div class="lab-nav-note">Shortcuts<br>L — laboratory<br>M — missions<br>1 / 2 / 3 — SOFC / SOEC / OCV<br>A — atomic view<br>Esc — close / back</div>
+      </nav>
+      <main class="lab-content">
+        <section class="lab-page active" id="lab-page-solver">
+          <div class="lab-page-header">
+            <div><h3>Coupled operating point</h3><p>Composition, flow, utilization, kinetics and degradation solved together.</p></div>
+            <div class="lab-actions"><button class="lab-action" id="solver-export" type="button">Export JSON</button><button class="lab-action secondary" id="solver-reset" type="button">Reset</button></div>
+          </div>
+          <div class="lab-grid wide-left">
+            <div class="lab-card">
+              <h3>Boundary conditions &amp; materials</h3>
+              <div class="lab-segment">
+                <button type="button" data-lab-mode="sofc">SOFC</button>
+                <button type="button" data-lab-mode="soec">SOEC</button>
+                <button type="button" data-lab-mode="ocv">OCV</button>
+              </div>
+              <div class="lab-control"><label>Current density <span id="lab-current-val"></span></label><input type="range" id="lab-current" min="0" max="15000" step="100" value="5000"></div>
+              <div class="lab-control"><label>Temperature <span id="lab-temp-val"></span></label><input type="range" id="lab-temp" min="700" max="1000" step="5" value="858"></div>
+              <div class="lab-control"><label>H&#8322; inlet fraction <span id="lab-h2-val"></span></label><input type="range" id="lab-h2" min="5" max="95" step="1" value="50"></div>
+              <div class="lab-control"><label>O&#8322; inlet fraction <span id="lab-o2-val"></span></label><input type="range" id="lab-o2" min="5" max="100" step="1" value="21"></div>
+              <div class="lab-control"><label>Fuel flow at STP <span id="lab-flow-val"></span></label><input type="range" id="lab-flow" min="100" max="2000" step="25" value="500"></div>
+              <div class="lab-control"><label>Charge-transfer coefficient &#945; <span id="lab-alpha-val"></span></label><input type="range" id="lab-alpha" min="30" max="70" step="1" value="50"></div>
+              <div class="lab-control"><label>Degradation time <span id="lab-hours-val"></span></label><input type="range" id="lab-hours" min="0" max="100000" step="500" value="0"></div>
+              <p class="lab-note">Active area: 16 cm&#178;. H&#8322;O is the balance of the fuel mixture. The Nernst calculation uses the average composition from inlet utilization.</p>
+            </div>
+            <div>
+              <div class="lab-card" style="margin-bottom:14px">
+                <h3>Live solved results</h3>
+                <div class="lab-metrics">
+                  <div class="lab-metric"><span>Nernst</span><strong id="solver-nernst">&#8212;</strong></div>
+                  <div class="lab-metric"><span>Terminal voltage</span><strong id="solver-voltage">&#8212;</strong></div>
+                  <div class="lab-metric"><span>Power density</span><strong id="solver-power">&#8212;</strong></div>
+                  <div class="lab-metric"><span>LHV efficiency</span><strong id="solver-efficiency">&#8212;</strong></div>
+                  <div class="lab-metric"><span id="solver-utilization-label">Utilization</span><strong id="solver-utilization">&#8212;</strong></div>
+                  <div class="lab-metric"><span>H&#8322; molar rate</span><strong id="solver-h2-rate">&#8212;</strong></div>
+                  <div class="lab-metric"><span>Dominant loss</span><strong id="solver-dominant">&#8212;</strong></div>
+                  <div class="lab-metric"><span>Limiting current</span><strong id="solver-jlim">&#8212;</strong></div>
+                </div>
+                <div class="lab-warning" id="solver-warning"></div>
+              </div>
+              <div class="lab-card">
+                <h3>Loss decomposition</h3>
+                <table class="lab-table"><thead><tr><th>Mechanism</th><th>Loss</th><th>Share</th></tr></thead><tbody id="solver-loss-table"></tbody></table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="lab-page" id="lab-page-iv">
+          <div class="lab-page-header">
+            <div><h3>Current–voltage &amp; power analysis</h3><p>61-point coupled sweep using the current composition, temperature and degradation state.</p></div>
+            <div class="lab-actions"><button class="lab-action" id="iv-run" type="button">Run current sweep</button><button class="lab-action secondary" id="iv-export" type="button">Export CSV</button></div>
+          </div>
+          <canvas class="lab-chart" id="iv-chart"></canvas>
+          <div class="lab-metrics" style="margin-top:12px">
+            <div class="lab-metric"><span>Operating current</span><strong id="iv-current">&#8212;</strong></div>
+            <div class="lab-metric"><span>Operating voltage</span><strong id="iv-voltage">&#8212;</strong></div>
+            <div class="lab-metric"><span>Power density</span><strong id="iv-power">&#8212;</strong></div>
+            <div class="lab-metric"><span>Peak power</span><strong id="iv-peak">&#8212;</strong></div>
+          </div>
+          <p class="lab-note">Left: terminal voltage. Right: electrical power density for SOFC or required power density for SOEC. The vertical marker follows the live 3D operating point.</p>
+        </section>
+
+        <section class="lab-page" id="lab-page-eis">
+          <div class="lab-page-header">
+            <div><h3>Electrochemical impedance spectroscopy</h3><p>Series ohmic resistance plus two resistor/CPE elements for activation and diffusion.</p></div>
+            <div class="lab-actions"><button class="lab-action" id="eis-run" type="button">Run frequency sweep</button></div>
+          </div>
+          <canvas class="lab-chart" id="eis-chart"></canvas>
+          <div class="lab-metrics" style="margin:12px 0">
+            <div class="lab-metric"><span>Probe frequency</span><strong id="eis-frequency-val">&#8212;</strong></div>
+            <div class="lab-metric"><span>Real impedance</span><strong id="eis-zreal">&#8212;</strong></div>
+            <div class="lab-metric"><span>Imaginary impedance</span><strong id="eis-zimag">&#8212;</strong></div>
+            <div class="lab-metric"><span>Phase</span><strong id="eis-phase">&#8212;</strong></div>
+          </div>
+          <div class="lab-grid wide-left">
+            <div class="lab-card">
+              <h3>Equivalent-circuit parameters</h3>
+              <div class="lab-control"><label>Ohmic R&#937; <span id="eis-rohm-val"></span></label><input type="range" id="eis-rohm" min="0.01" max="0.5" step="0.01" value="0.08"></div>
+              <div class="lab-control"><label>Activation R <span id="eis-ract-val"></span></label><input type="range" id="eis-ract" min="0.01" max="0.8" step="0.01" value="0.15"></div>
+              <div class="lab-control"><label>Diffusion R <span id="eis-rdiff-val"></span></label><input type="range" id="eis-rdiff" min="0.01" max="1" step="0.01" value="0.25"></div>
+              <div class="lab-control"><label>Activation CPE exponent <span id="eis-nact-val"></span></label><input type="range" id="eis-nact" min="0.5" max="1" step="0.01" value="0.85"></div>
+              <div class="lab-control"><label>Diffusion CPE exponent <span id="eis-ndiff-val"></span></label><input type="range" id="eis-ndiff" min="0.5" max="1" step="0.01" value="0.65"></div>
+              <div class="lab-control"><label>Frequency probe <span id="eis-probe-val"></span></label><input type="range" id="eis-frequency" min="0" max="1000" step="1" value="500"></div>
+            </div>
+            <div class="lab-card">
+              <h3>Model equation</h3>
+              <div class="lab-formula">Z(&#969;) = R&#937; + R<sub>act</sub>/(1 + R<sub>act</sub>Q<sub>act</sub>(j&#969;)<sup>nact</sup>) + R<sub>diff</sub>/(1 + R<sub>diff</sub>Q<sub>diff</sub>(j&#969;)<sup>ndiff</sup>)</div>
+              <p class="lab-note">Q<sub>act</sub> = 0.02 and Q<sub>diff</sub> = 0.5 in normalized cell units. The Nyquist plot shows &#8722;Im(Z) versus Re(Z); Bode plots show magnitude and phase from 0.1 Hz to 100 kHz.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="lab-page" id="lab-page-degradation">
+          <div class="lab-page-header">
+            <div><h3>Degradation forecasting</h3><p>Ni/electronic coarsening and ohmic growth coupled back into the live cell model.</p></div>
+            <div class="lab-actions"><button class="lab-action" id="deg-run" type="button">Play 100 kh</button><button class="lab-action secondary" id="deg-export" type="button">Export CSV</button></div>
+          </div>
+          <canvas class="lab-chart" id="deg-chart"></canvas>
+          <div class="lab-metrics" style="margin:12px 0">
+            <div class="lab-metric"><span>Current voltage</span><strong id="deg-voltage">&#8212;</strong></div>
+            <div class="lab-metric"><span>Polarization factor</span><strong id="deg-pol-factor">&#8212;</strong></div>
+            <div class="lab-metric"><span>Ohmic factor</span><strong id="deg-ohm-factor">&#8212;</strong></div>
+            <div class="lab-metric"><span>Threshold crossing</span><strong id="deg-life">&#8212;</strong></div>
+          </div>
+          <div class="lab-grid wide-left">
+            <div class="lab-card">
+              <h3>Ageing controls</h3>
+              <div class="lab-control"><label>Operating time <span id="deg-hours-val"></span></label><input type="range" id="deg-hours" min="0" max="100000" step="500" value="0"></div>
+              <div class="lab-control"><label>Ni coarsening rate multiplier <span id="deg-ni-val"></span></label><input type="range" id="deg-ni" min="0" max="3" step="0.1" value="1"></div>
+              <div class="lab-control"><label>Ohmic growth rate multiplier <span id="deg-ohm-val"></span></label><input type="range" id="deg-ohm" min="0" max="3" step="0.1" value="1"></div>
+            </div>
+            <div class="lab-card"><h3>Mechanisms</h3><p>Electronic coarsening lowers exchange current density and raises activation loss. Ohmic growth increases area-specific resistance. Re-enter the porous microscope after ageing to see electronic grains coarsen.</p><p class="lab-note">Threshold: 0.70 V for SOFC or 1.50 V for SOEC at the present operating point. Curves are reduced-order forecasts, not lifetime guarantees.</p></div>
+          </div>
+        </section>
+
+        <section class="lab-page" id="lab-page-missions">
+          <div class="lab-page-header">
+            <div><h3>Guided missions</h3><p id="mission-progress-text">0 / 0 complete</p></div>
+            <div class="lab-actions"><button class="lab-action secondary" id="missions-reset" type="button">Reset progress</button></div>
+          </div>
+          <div class="mission-progress"><div id="mission-progress-bar"></div></div>
+          <div id="mission-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+<div id="toast-container"></div>
+
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -593,8 +856,15 @@ const state = {
   currentDensity: 5000,
   lastCurrent: 5000,
   temperatureC: 858,
+  gas: { h2: 0.5, o2: 0.21 },
+  alpha: 0.5,
+  areaCm2: 16,
+  fuelFlowMlMin: 500,
+  degradationHours: 0,
+  degradationRates: { ni: 1, ohm: 1 },
   probe: 0.5,
   focus: null,
+  atomic: false,
   showLabels: true,
   showCircuit: true,
   glow: true,
@@ -1218,9 +1488,10 @@ function setMode(mode) {
     }
   }
   syncOperatingControls();
-  if (state.focus) buildMicro(state.focus);
+  if (state.focus) state.atomic ? buildAtomic() : buildMicro(state.focus);
   updateScienceUI();
   updatePotentialPanel();
+  updateAdvancedLab();
 }
 
 btnSOFC.addEventListener('click', () => setMode(MODE.SOFC));
@@ -1371,22 +1642,80 @@ function smoothstep(edge0, edge1, value) {
   return x * x * (3 - 2 * x);
 }
 
-function calculatePotential() {
-  const T = state.temperatureC + 273.15;
+function degradationFactors(hours = state.degradationHours, rates = state.degradationRates) {
+  return {
+    ni: 1 + 0.65 * (1 - Math.exp(-hours / 25000)) * rates.ni,
+    ohm: 1 + 0.9 * (1 - Math.exp(-hours / 40000)) * rates.ohm,
+  };
+}
+
+function butlerVolmerCurrent(eta, j0, T, alpha, n = 2) {
+  const forward = Math.exp(Math.max(-60, Math.min(60, alpha * n * FARADAY * eta / (GAS_R * T))));
+  const reverse = Math.exp(Math.max(-60, Math.min(60, -(1 - alpha) * n * FARADAY * eta / (GAS_R * T))));
+  return j0 * (forward - reverse);
+}
+
+function activationOverpotential(j, j0, T, alpha, n = 2) {
+  if (j <= 0) return 0;
+  let low = 0;
+  let high = 0.25;
+  while (butlerVolmerCurrent(high, j0, T, alpha, n) < j && high < 4) high *= 2;
+  for (let i = 0; i < 42; i++) {
+    const middle = (low + high) / 2;
+    if (butlerVolmerCurrent(middle, j0, T, alpha, n) < j) low = middle;
+    else high = middle;
+  }
+  return (low + high) / 2;
+}
+
+function calculatePotential(overrides = {}) {
+  const mode = overrides.mode ?? state.mode;
+  const currentDensity = overrides.currentDensity ?? state.currentDensity;
+  const temperatureC = overrides.temperatureC ?? state.temperatureC;
+  const gas = overrides.gas ?? state.gas;
+  const alpha = overrides.alpha ?? state.alpha;
+  const areaCm2 = overrides.areaCm2 ?? state.areaCm2;
+  const fuelFlowMlMin = overrides.fuelFlowMlMin ?? state.fuelFlowMlMin;
+  const hours = overrides.degradationHours ?? state.degradationHours;
+  const rates = overrides.degradationRates ?? state.degradationRates;
+  const T = temperatureC + 273.15;
   const Tref = 1131.15;
   const n = 2;
-  const j = Math.abs(state.currentDensity);
-  const nernst = 1.0 + GAS_R * T / (n * FARADAY) * Math.log(0.5 * Math.sqrt(0.21) / 0.5);
-  const j0Fuel = 10000 * Math.exp(-100000 / GAS_R * (1 / T - 1 / Tref));
-  const j0Air = 5000 * Math.exp(-120000 / GAS_R * (1 / T - 1 / Tref));
-  const etaFuel = 2 * GAS_R * T / (n * FARADAY) * Math.asinh(j / (2 * j0Fuel));
-  const etaAir = 2 * GAS_R * T / (n * FARADAY) * Math.asinh(j / (2 * j0Air));
-  const asr = 2e-5 * Math.exp(80000 / GAS_R * (1 / T - 1 / Tref));
+  const j = Math.abs(currentDensity);
+  const area = areaCm2 * 1e-4;
+  const totalFuelMolS = fuelFlowMlMin / 1000 / 22.414 / 60;
+  const reactantFraction = Math.max(0.01, mode === MODE.SOEC ? 1 - gas.h2 : gas.h2);
+  const rawUtilization = j * area / (2 * FARADAY * totalFuelMolS * reactantFraction);
+  const utilizationModel = Math.min(0.95, Math.max(0, rawUtilization));
+  let h2Average = gas.h2;
+  if (mode === MODE.SOFC) h2Average = gas.h2 * (1 - utilizationModel / 2);
+  if (mode === MODE.SOEC) h2Average = gas.h2 + (1 - gas.h2) * utilizationModel / 2;
+  const h2oAverage = 1 - h2Average;
+  const gasRatio = Math.max(1e-6, h2Average) * Math.sqrt(Math.max(0.001, gas.o2)) / Math.max(1e-6, h2oAverage);
+  const nernst = 1.0 + GAS_R * T / (n * FARADAY) * Math.log(gasRatio);
+  const factors = degradationFactors(hours, rates);
+  const airPolarizationFactor = 1 + (factors.ni - 1) * 0.45;
+  const j0Fuel = 10000 * Math.exp(-100000 / GAS_R * (1 / T - 1 / Tref)) / factors.ni;
+  const j0Air = 5000 * Math.exp(-120000 / GAS_R * (1 / T - 1 / Tref)) / airPolarizationFactor;
+  const etaFuel = activationOverpotential(j, j0Fuel, T, alpha, n);
+  const etaAir = activationOverpotential(j, j0Air, T, alpha, n);
+  const asr = 2e-5 * Math.exp(80000 / GAS_R * (1 / T - 1 / Tref)) * factors.ohm;
   const etaOhm = j * asr;
-  const etaConc = -(GAS_R * T / (n * FARADAY)) * Math.log(Math.max(0.05, 1 - j / 20000));
+  const jLim = Math.max(5000, 20000 * (fuelFlowMlMin / 500) * (reactantFraction / 0.5));
+  const etaConc = -(GAS_R * T / (n * FARADAY)) * Math.log(Math.max(0.05, 1 - j / jLim));
   const total = etaFuel + etaAir + etaOhm + etaConc;
-  const voltage = state.mode === MODE.SOEC ? nernst + total : state.mode === MODE.SOFC ? Math.max(0, nernst - total) : nernst;
-  return { T, j, nernst, etaFuel, etaAir, etaOhm, etaConc, total, voltage, j0Fuel, j0Air, asr };
+  const voltage = mode === MODE.SOEC ? nernst + total : mode === MODE.SOFC ? Math.max(0, nernst - total) : nernst;
+  const losses = { 'Fuel activation': etaFuel, 'Air activation': etaAir, 'Ohmic': etaOhm, 'Concentration': etaConc };
+  const dominantLoss = Object.entries(losses).sort((a, b) => b[1] - a[1])[0][0];
+  const hydrogenMolS = j * area / (n * FARADAY);
+  return {
+    T, j, nernst, etaFuel, etaAir, etaOhm, etaConc, total, voltage, j0Fuel, j0Air, asr,
+    mode, alpha, areaCm2, fuelFlowMlMin, gas, hours, factors, rawUtilization,
+    utilization: rawUtilization, h2Average, h2oAverage, jLim, dominantLoss,
+    powerDensity: j * voltage,
+    efficiency: mode === MODE.OCV ? 0 : mode === MODE.SOEC ? 1.25 / Math.max(0.01, voltage) : voltage / 1.25,
+    hydrogenMolS,
+  };
 }
 
 function profileLoss(x, model) {
@@ -1451,6 +1780,7 @@ function updatePotentialPanel() {
   probeDot.setAttribute('cy', probe.y);
   document.getElementById('probe-slider').value = Math.round(state.probe * 1000);
   document.getElementById('probe-readout').textContent = `${layerAtProfile(state.probe)} • ${(state.probe * 100).toFixed(0)}% through cell • cumulative loss ${(probeLoss * 1000).toFixed(1)} mV`;
+  handleProfileProbe(state.probe);
   document.getElementById('loss-chips').innerHTML = [
     ['Fuel activation', model.etaFuel],
     ['Ohmic', model.etaOhm],
@@ -1521,10 +1851,10 @@ function buildEquationList() {
       <div class="equation-note">The overpotential \u03b7 drives the net Faradaic current density j.</div>
     </div>
     <div class="equation-card">
-      <h3>Activation loss • symmetric case</h3>
-      <div class="equation">\u03b7<sub>act</sub> = (2RT/nF) asinh(j / 2j\u2080)</div>
+      <h3>Activation loss • numerical BV inversion</h3>
+      <div class="equation">j = j\u2080[exp(\u03b1nF\u03b7/RT) \u2212 exp(\u2212(1\u2212\u03b1)nF\u03b7/RT)] \u21d2 \u03b7 = BV\u207b\u00b9(j)</div>
       <div class="equation-live" id="live-activation"></div>
-      <div class="equation-note">Valid for \u03b1 = \u03b2 = 0.5. Exchange currents follow Arrhenius temperature dependence.</div>
+      <div class="equation-note">Solved by bisection for arbitrary \u03b1. For \u03b1 = 0.5 this reduces to \u03b7 = (2RT/nF) asinh(j/2j\u2080). Exchange currents follow Arrhenius temperature dependence.</div>
     </div>
     <div class="equation-card">
       <h3>Ohmic loss</h3>
@@ -1561,31 +1891,38 @@ function updateEquationLiveValues(model) {
 }
 
 function updateScienceUI() {
-  document.querySelectorAll('.state-card').forEach(card => card.classList.toggle('active', card.dataset.mode === state.mode));
+  document.querySelectorAll('.state-card[data-mode]').forEach(card => card.classList.toggle('active', card.dataset.mode === state.mode));
   updateEquationLiveValues(calculatePotential());
   if (!state.focus) return;
   const layer = LAYERS.find(item => item.id === state.focus);
   const modeName = state.mode === MODE.SOFC ? 'SOFC' : state.mode === MODE.SOEC ? 'SOEC' : 'OCV';
-  document.getElementById('focus-title').textContent = `${layer.name} • porous microscope`;
+  const scaleName = state.atomic ? 'atomic TPB' : 'porous microscope';
+  document.getElementById('focus-title').textContent = `${layer.name} • ${scaleName}`;
   document.getElementById('focus-equation').textContent = reactionText(state.focus, state.mode, true);
   document.getElementById('science-title').textContent = layer.name;
   document.getElementById('science-material').textContent = layer.material;
-  document.getElementById('science-mode').textContent = `${modeName}\n${state.currentDensity.toLocaleString()} A/m\u00b2\n${state.temperatureC}\u00b0C`;
+  document.getElementById('science-mode').textContent = `${modeName}\n${state.currentDensity.toLocaleString()} A/m\u00b2\n${state.temperatureC}\u00b0C\n${(state.degradationHours / 1000).toFixed(1)} kh`;
   document.getElementById('science-mode').style.whiteSpace = 'pre-line';
   document.getElementById('micro-reaction').textContent = reactionText(state.focus, state.mode, true);
-  document.getElementById('micro-description').textContent = layer.desc + ' Feature sizes are exaggerated so the pore-scale mechanism is visible.';
+  document.getElementById('micro-description').textContent = layer.desc + (state.atomic ? ' Atomic spheres show representative cation, oxide and electronic sites; sizes and spacing are schematic.' : ' Feature sizes are exaggerated so the pore-scale mechanism is visible.');
   document.getElementById('reaction-steps').innerHTML = reactionSteps(state.focus, state.mode).map(step => `<li>${step}</li>`).join('');
   document.getElementById('reaction-count').textContent = reactionCount;
+  document.getElementById('atomic-button-title').textContent = state.atomic ? '\u2190 Porous microscope' : 'Atomic TPB view';
+  document.getElementById('atomic-button-desc').textContent = state.atomic ? 'Return to the grain and pore network.' : 'Zoom from pores to the cation lattice, oxide sites and electron-transfer plane.';
+  document.getElementById('btn-atomic-view').classList.toggle('active', state.atomic);
+  handleMissionContext();
 }
 
 document.querySelectorAll('.tab-btn').forEach(button => button.addEventListener('click', () => {
   document.querySelectorAll('.tab-btn').forEach(item => item.classList.toggle('active', item === button));
   document.querySelectorAll('.tab-page').forEach(page => page.classList.toggle('active', page.id === `tab-${button.dataset.tab}`));
 }));
-document.querySelectorAll('.state-card').forEach(card => card.addEventListener('click', () => setMode(card.dataset.mode)));
-document.getElementById('back-button').addEventListener('click', () => exitFocus());
+document.querySelectorAll('.state-card[data-mode]').forEach(card => card.addEventListener('click', () => setMode(card.dataset.mode)));
+document.getElementById('btn-atomic-view').addEventListener('click', () => state.atomic ? exitAtomic() : enterAtomic());
+document.getElementById('back-button').addEventListener('click', () => state.atomic ? exitAtomic() : exitFocus());
 window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && state.focus) exitFocus();
+  if (labState.open) return;
+  if (event.key === 'Escape' && state.focus) state.atomic ? exitAtomic() : exitFocus();
 });
 buildEquationList();
 
@@ -1619,6 +1956,7 @@ let microConfig = null;
 let microEvents = [];
 let microSites = [];
 let microRings = [];
+let atomicOrbitals = [];
 let microSeed = 1;
 let savedView = null;
 let cameraTween = null;
@@ -1629,14 +1967,18 @@ function microRandom() {
 }
 
 function disposeMicroObject(object) {
+  const geometries = new Set();
+  const materials = new Set();
   object.traverse(child => {
     if (child.isCSS2DObject && child.element) child.element.remove();
-    if (child.geometry) child.geometry.dispose();
+    if (child.geometry) geometries.add(child.geometry);
     if (child.material) {
-      const materials = Array.isArray(child.material) ? child.material : [child.material];
-      for (const material of materials) material.dispose();
+      const childMaterials = Array.isArray(child.material) ? child.material : [child.material];
+      for (const material of childMaterials) materials.add(material);
     }
   });
+  geometries.forEach(geometry => geometry.dispose());
+  materials.forEach(material => material.dispose());
 }
 
 function clearMicro() {
@@ -1647,6 +1989,7 @@ function clearMicro() {
   microEvents = [];
   microSites = [];
   microRings = [];
+  atomicOrbitals = [];
 }
 
 function makeMicroSprite(texture, color, size) {
@@ -1757,7 +2100,7 @@ function buildMicro(layerId) {
   const air = layerId === 'air_electrode';
   const interfaceY = air ? -1.8 : 1.8;
   microConfig = {
-    layerId, air, interfaceY,
+    layerId, air, atomic: false, interfaceY,
     channelY: -interfaceY,
     electrolyteY: interfaceY + (air ? -0.75 : 0.75),
     collectorY: -interfaceY + (air ? 0.02 : -0.02),
@@ -1811,8 +2154,10 @@ function buildMicro(layerId) {
     if (microSites.some(site => Math.hypot(site.x - x, site.z - z) < 0.8 && Math.abs(site.y - y) < 0.85)) continue;
     const electronic = microRandom() < 0.58;
     const color = electronic ? (air ? 0x6f5b66 : 0x7f8b91) : 0xa87532;
+    const coarsening = electronic ? 1 + 0.3 * (degradationFactors().ni - 1) : 1;
+    const radius = (0.24 + microRandom() * 0.32) * coarsening;
     const grain = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.24 + microRandom() * 0.32, 0),
+      new THREE.IcosahedronGeometry(radius, 0),
       new THREE.MeshStandardMaterial({
         color,
         emissive: electronic ? (air ? 0x401c2c : 0x17343a) : 0x5c3508,
@@ -1833,6 +2178,82 @@ function buildMicro(layerId) {
   makeMicroLabel('TPB • reaction site', '#00e676', microSites[0].clone().add(new THREE.Vector3(-0.8, 0.65, 0)));
   makeMicroLabel(air ? 'LSCF electronic path' : 'Ni electronic path', '#00e5ff', new THREE.Vector3(3.8, microConfig.collectorY, 0));
   microEvents = Array.from({ length: 6 }, (_, index) => createMicroEvent(index)).filter(Boolean);
+  updateScienceUI();
+}
+
+function buildAtomic() {
+  if (!state.focus) return;
+  clearMicro();
+  state.atomic = true;
+  reactionCount = 0;
+  microSeed = state.focus === 'air_electrode' ? 142 : 184;
+  const air = state.focus === 'air_electrode';
+  const interfaceY = air ? -1.1 : 1.1;
+  microConfig = {
+    layerId: state.focus,
+    air,
+    atomic: true,
+    interfaceY,
+    channelY: -interfaceY,
+    electrolyteY: interfaceY + (air ? -1.25 : 1.25),
+    collectorY: -interfaceY + (air ? 0.35 : -0.35),
+    tpbY: interfaceY + (air ? 0.22 : -0.22),
+  };
+  const cationGeometry = new THREE.SphereGeometry(0.25, 16, 12);
+  const oxygenGeometry = new THREE.SphereGeometry(0.14, 12, 8);
+  const metalGeometry = new THREE.SphereGeometry(0.3, 16, 12);
+  const zrMaterial = new THREE.MeshStandardMaterial({ color: 0xd99a37, emissive: 0x6b3d08, emissiveIntensity: 0.35, metalness: 0.35, roughness: 0.35 });
+  const yMaterial = new THREE.MeshStandardMaterial({ color: 0xb388ff, emissive: 0x4a2370, emissiveIntensity: 0.4, metalness: 0.25, roughness: 0.4 });
+  const oxygenMaterial = new THREE.MeshStandardMaterial({ color: 0xff5252, emissive: 0xff1a1a, emissiveIntensity: 0.65, roughness: 0.3 });
+  const metalMaterial = new THREE.MeshStandardMaterial({ color: air ? 0x8f7b88 : 0x9aa7ae, emissive: 0x17343a, emissiveIntensity: 0.3, metalness: 0.85, roughness: 0.25 });
+  for (let x = -4.5; x <= 4.5; x += 1.5) {
+    for (let z = -1.5; z <= 1.5; z += 1.5) {
+      for (let layer = 0; layer < 2; layer++) {
+        const y = microConfig.electrolyteY + (layer - 0.5) * 0.7;
+        const cation = new THREE.Mesh(cationGeometry, microRandom() < 0.12 ? yMaterial : zrMaterial);
+        cation.position.set(x, y, z);
+        microGroup.add(cation);
+        const oxygen = new THREE.Mesh(oxygenGeometry, oxygenMaterial);
+        oxygen.position.set(x + 0.75, y + 0.25, z + 0.75);
+        microGroup.add(oxygen);
+      }
+    }
+  }
+  for (let x = -4.5; x <= 4.5; x += 1.5) {
+    for (let z = -1.5; z <= 1.5; z += 1.5) {
+      const atom = new THREE.Mesh(metalGeometry, metalMaterial);
+      atom.position.set(x, microConfig.collectorY, z);
+      microGroup.add(atom);
+    }
+  }
+  for (const x of [-2.4, 0, 2.4]) {
+    const position = new THREE.Vector3(x, microConfig.tpbY, 0);
+    microSites.push(position);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.34, 0.035, 8, 32),
+      new THREE.MeshStandardMaterial({ color: 0x00e676, emissive: 0x00e676, emissiveIntensity: 0.8, transparent: true, opacity: 0.85 })
+    );
+    ring.position.copy(position);
+    ring.rotation.x = Math.PI / 2;
+    microGroup.add(ring);
+    microRings.push(ring);
+    const glow = makeMicroSprite(texMicroFlash, 0x00e676, 0.7);
+    glow.position.copy(position);
+    microGroup.add(glow);
+    const orbital = new THREE.Mesh(
+      new THREE.TorusGeometry(0.68, 0.015, 6, 48),
+      new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending })
+    );
+    orbital.position.copy(position);
+    orbital.rotation.set(microRandom() * Math.PI, microRandom() * Math.PI, 0);
+    microGroup.add(orbital);
+    atomicOrbitals.push(orbital);
+  }
+  makeMicroLabel('Zr\u2074\u207a / Y\u00b3\u207a cation lattice', '#ffb300', new THREE.Vector3(-4.4, microConfig.electrolyteY, 0));
+  makeMicroLabel('O\u00b2\u207b lattice sites', '#ff5252', new THREE.Vector3(3.2, microConfig.electrolyteY + 0.6, 0));
+  makeMicroLabel(air ? 'LSCF electron plane' : 'Ni electron plane', '#00e5ff', new THREE.Vector3(-3.8, microConfig.collectorY, 0));
+  makeMicroLabel('Atomic TPB • charge transfer', '#00e676', new THREE.Vector3(0, microConfig.tpbY + 0.9, 0));
+  microEvents = Array.from({ length: 4 }, (_, index) => createMicroEvent(index)).filter(Boolean);
   updateScienceUI();
 }
 
@@ -1864,6 +2285,10 @@ function updateMicro(dt) {
     ring.scale.setScalar(active ? pulse : 0.85);
     ring.material.emissiveIntensity = active ? 0.8 : 0.2;
   });
+  atomicOrbitals.forEach((orbital, index) => {
+    orbital.rotation.x += dt * (0.35 + index * 0.08);
+    orbital.rotation.y += dt * 0.28;
+  });
   for (const event of microEvents) {
     if (!active) {
       event.group.visible = false;
@@ -1876,6 +2301,7 @@ function updateMicro(dt) {
     if (event.progress < previous) {
       reactionCount++;
       document.getElementById('reaction-count').textContent = reactionCount;
+      handleReactionEvent();
     }
     const reactants = [...event.gasReact, ...event.electronReact, ...event.ionReact];
     const products = [...event.gasProduct, ...event.electronProduct, ...event.ionProduct];
@@ -1930,6 +2356,7 @@ controls.addEventListener('start', () => {
 function enterFocus(layerId) {
   if (state.focus || !['fuel_electrode', 'air_electrode'].includes(layerId)) return;
   state.focus = layerId;
+  state.atomic = false;
   savedView = { position: camera.position.clone(), target: controls.target.clone() };
   document.body.classList.add('focused');
   infoPanel.classList.remove('visible');
@@ -1952,6 +2379,7 @@ function exitFocus() {
   if (!state.focus) return;
   const view = savedView;
   state.focus = null;
+  state.atomic = false;
   document.body.classList.remove('focused');
   microGroup.visible = false;
   clearMicro();
@@ -1967,6 +2395,659 @@ function exitFocus() {
   if (view) tweenCamera(view.position, view.target, 1.0);
   updateScienceUI();
 }
+
+function enterAtomic() {
+  if (!state.focus || state.atomic) return;
+  buildAtomic();
+  tweenCamera(new THREE.Vector3(6, 3.5, 9), new THREE.Vector3(0, 0, 0), 0.8);
+  updateScienceUI();
+}
+
+function exitAtomic() {
+  if (!state.atomic || !state.focus) return;
+  state.atomic = false;
+  buildMicro(state.focus);
+  tweenCamera(new THREE.Vector3(8, 4.5, 12), new THREE.Vector3(0, 0, 0), 0.8);
+  updateScienceUI();
+}
+
+const labState = {
+  open: false,
+  page: 'solver',
+  sweep: null,
+  eis: { rOhm: 0.08, rAct: 0.15, rDiff: 0.25, nAct: 0.85, nDiff: 0.65, probe: 500 },
+  completedMissions: new Set(),
+};
+
+function downloadFile(name, content, type = 'text/plain') {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = name;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function updateSweepButtons() {
+  const active = labState.sweep?.type;
+  document.getElementById('iv-run').textContent = active === 'iv' ? 'Stop sweep' : 'Run current sweep';
+  document.getElementById('eis-run').textContent = active === 'eis' ? 'Stop sweep' : 'Run frequency sweep';
+  document.getElementById('deg-run').textContent = active === 'deg' ? 'Stop ageing' : 'Play 100 kh';
+  for (const [id, type] of [['iv-run', 'iv'], ['eis-run', 'eis'], ['deg-run', 'deg']]) {
+    document.getElementById(id).classList.toggle('active', active === type);
+  }
+}
+
+function stopSweep() {
+  if (labState.sweep) cancelAnimationFrame(labState.sweep.raf);
+  labState.sweep = null;
+  updateSweepButtons();
+}
+
+function startSweep(type) {
+  if (labState.sweep) {
+    stopSweep();
+    return;
+  }
+  if (type === 'iv') {
+    if (state.mode === MODE.OCV) setMode(state.lastPoweredMode);
+    handleCurrentInput(0);
+  }
+  if (type === 'eis') labState.eis.probe = 0;
+  if (type === 'deg') state.degradationHours = 0;
+  labState.sweep = { type, raf: 0 };
+  updateSweepButtons();
+  const step = () => {
+    if (!labState.sweep) return;
+    if (type === 'iv') {
+      const next = Math.min(15000, state.currentDensity + 75);
+      handleCurrentInput(next);
+      updateAdvancedLab();
+      if (next >= 15000) {
+        stopSweep();
+        completeMission('iv-sweep');
+        return;
+      }
+    } else if (type === 'eis') {
+      labState.eis.probe = Math.min(1000, labState.eis.probe + 3);
+      updateEISLab();
+      if (labState.eis.probe >= 1000) {
+        stopSweep();
+        completeMission('eis-sweep');
+        return;
+      }
+    } else if (type === 'deg') {
+      state.degradationHours = Math.min(100000, state.degradationHours + 250);
+      updateModelFromLab();
+      if (state.degradationHours >= 100000) {
+        stopSweep();
+        completeMission('degradation-forecaster');
+        return;
+      }
+    }
+    labState.sweep.raf = requestAnimationFrame(step);
+  };
+  labState.sweep.raf = requestAnimationFrame(step);
+}
+
+function showLabPage(page) {
+  if (labState.sweep) stopSweep();
+  labState.page = page;
+  document.querySelectorAll('.lab-nav-button').forEach(button => button.classList.toggle('active', button.dataset.labPage === page));
+  document.querySelectorAll('.lab-page').forEach(section => section.classList.toggle('active', section.id === `lab-page-${page}`));
+  updateAdvancedLab();
+}
+
+function openLab(page = 'solver') {
+  labState.open = true;
+  const lab = document.getElementById('advanced-lab');
+  lab.classList.add('open');
+  lab.setAttribute('aria-hidden', 'false');
+  showLabPage(page);
+}
+
+function closeLab() {
+  labState.open = false;
+  stopSweep();
+  const lab = document.getElementById('advanced-lab');
+  lab.classList.remove('open');
+  lab.setAttribute('aria-hidden', 'true');
+}
+
+function prepareCanvas(canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.max(300, rect.width);
+  const height = Math.max(220, rect.height);
+  if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  return { ctx, width, height };
+}
+
+function plotRegion(ctx, region, config) {
+  const pad = { left: 54, right: 16, top: 30, bottom: 38 };
+  const x0 = region.x + pad.left;
+  const y0 = region.y + pad.top;
+  const width = region.w - pad.left - pad.right;
+  const height = region.h - pad.top - pad.bottom;
+  const points = config.series.flatMap(series => series.points);
+  if (!points.length || width <= 0 || height <= 0) return;
+  const xMin = config.xMin ?? Math.min(...points.map(point => point[0]));
+  const xMax = config.xMax ?? Math.max(...points.map(point => point[0]));
+  const yMin = config.yMin ?? Math.min(...points.map(point => point[1]));
+  const yMax = config.yMax ?? Math.max(...points.map(point => point[1]));
+  const xSpan = xMax - xMin || 1;
+  const ySpan = yMax - yMin || 1;
+  const mapX = value => {
+    const fraction = config.logX
+      ? (Math.log10(value) - Math.log10(xMin)) / (Math.log10(xMax) - Math.log10(xMin))
+      : (value - xMin) / xSpan;
+    return x0 + fraction * width;
+  };
+  const mapY = value => y0 + height - (value - yMin) / ySpan * height;
+  const format = config.tickFormat || (value => Math.abs(value) >= 1000 ? value.toExponential(1) : Math.abs(value) >= 10 ? value.toFixed(0) : value.toFixed(2));
+  ctx.font = '10px monospace';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const fraction = i / 4;
+    const gx = x0 + fraction * width;
+    const gy = y0 + fraction * height;
+    ctx.strokeStyle = 'rgba(0,229,255,0.08)';
+    ctx.beginPath(); ctx.moveTo(gx, y0); ctx.lineTo(gx, y0 + height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x0, gy); ctx.lineTo(x0 + width, gy); ctx.stroke();
+    ctx.fillStyle = '#607d8b';
+    ctx.textAlign = 'center';
+    const xValue = config.logX ? 10 ** (Math.log10(xMin) + fraction * (Math.log10(xMax) - Math.log10(xMin))) : xMin + fraction * xSpan;
+    ctx.fillText(format(xValue), gx, y0 + height + 18);
+    ctx.textAlign = 'right';
+    ctx.fillText(format(yMax - fraction * ySpan), x0 - 7, gy + 3);
+  }
+  ctx.strokeStyle = 'rgba(0,229,255,0.35)';
+  ctx.strokeRect(x0, y0, width, height);
+  ctx.textAlign = 'left';
+  let legendX = region.x + 8;
+  for (const series of config.series) {
+    ctx.strokeStyle = series.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    series.points.forEach((point, index) => {
+      const px = mapX(point[0]);
+      const py = mapY(point[1]);
+      if (index === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.fillStyle = series.color;
+    ctx.fillRect(legendX, region.y + 10, 14, 3);
+    ctx.fillText(series.name, legendX + 19, region.y + 15);
+    legendX += 24 + ctx.measureText(series.name).width;
+  }
+  if (Number.isFinite(config.markerX)) {
+    const markerX = mapX(config.markerX);
+    ctx.strokeStyle = '#ffb300';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(markerX, y0); ctx.lineTo(markerX, y0 + height); ctx.stroke();
+    ctx.setLineDash([]);
+    for (const series of config.series) {
+      const nearest = series.points.reduce((best, point) => Math.abs(point[0] - config.markerX) < Math.abs(best[0] - config.markerX) ? point : best, series.points[0]);
+      ctx.fillStyle = '#ffb300';
+      ctx.beginPath(); ctx.arc(mapX(nearest[0]), mapY(nearest[1]), 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.fillStyle = '#78909c';
+  ctx.textAlign = 'center';
+  ctx.fillText(config.xLabel || '', x0 + width / 2, region.y + region.h - 5);
+  ctx.save();
+  ctx.translate(region.x + 12, y0 + height / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(config.yLabel || '', 0, 0);
+  ctx.restore();
+}
+
+function syncLabControls() {
+  const values = {
+    'lab-current': state.currentDensity,
+    'lab-temp': state.temperatureC,
+    'lab-h2': Math.round(state.gas.h2 * 100),
+    'lab-o2': Math.round(state.gas.o2 * 100),
+    'lab-flow': state.fuelFlowMlMin,
+    'lab-alpha': Math.round(state.alpha * 100),
+    'lab-hours': state.degradationHours,
+    'deg-hours': state.degradationHours,
+    'deg-ni': state.degradationRates.ni,
+    'deg-ohm': state.degradationRates.ohm,
+    'eis-rohm': labState.eis.rOhm,
+    'eis-ract': labState.eis.rAct,
+    'eis-rdiff': labState.eis.rDiff,
+    'eis-nact': labState.eis.nAct,
+    'eis-ndiff': labState.eis.nDiff,
+    'eis-frequency': labState.eis.probe,
+  };
+  for (const [id, value] of Object.entries(values)) document.getElementById(id).value = value;
+  document.querySelectorAll('[data-lab-mode]').forEach(button => button.classList.toggle('active', button.dataset.labMode === state.mode));
+  document.getElementById('lab-mode-badge').textContent = `${state.mode.toUpperCase()} • ${state.currentDensity.toLocaleString()} A/m²`;
+}
+
+function updateSolverLab() {
+  const model = calculatePotential();
+  document.getElementById('lab-current-val').textContent = `${state.currentDensity.toLocaleString()} A/m²`;
+  document.getElementById('lab-temp-val').textContent = `${state.temperatureC}°C`;
+  document.getElementById('lab-h2-val').textContent = `${Math.round(state.gas.h2 * 100)}% • H₂O ${Math.round((1 - state.gas.h2) * 100)}%`;
+  document.getElementById('lab-o2-val').textContent = `${Math.round(state.gas.o2 * 100)}%`;
+  document.getElementById('lab-flow-val').textContent = `${state.fuelFlowMlMin} mL/min`;
+  document.getElementById('lab-alpha-val').textContent = state.alpha.toFixed(2);
+  document.getElementById('lab-hours-val').textContent = `${(state.degradationHours / 1000).toFixed(1)} kh`;
+  document.getElementById('solver-nernst').textContent = `${model.nernst.toFixed(3)} V`;
+  document.getElementById('solver-voltage').textContent = `${model.voltage.toFixed(3)} V`;
+  document.getElementById('solver-power').textContent = `${(model.powerDensity / 1000).toFixed(2)} kW/m²`;
+  document.getElementById('solver-efficiency').textContent = `${(model.efficiency * 100).toFixed(1)}%`;
+  document.getElementById('solver-utilization-label').textContent = state.mode === MODE.SOEC ? 'Steam conversion' : 'Fuel utilization';
+  document.getElementById('solver-utilization').textContent = `${(model.utilization * 100).toFixed(1)}%`;
+  document.getElementById('solver-h2-rate').textContent = `${(model.hydrogenMolS * 22414 * 60).toFixed(1)} mL/min`;
+  document.getElementById('solver-dominant').textContent = model.total > 0 ? model.dominantLoss : 'None at OCV';
+  document.getElementById('solver-jlim').textContent = `${model.jLim.toLocaleString()} A/m²`;
+  const losses = [['Fuel activation', model.etaFuel], ['Air activation', model.etaAir], ['Ohmic', model.etaOhm], ['Concentration', model.etaConc]];
+  document.getElementById('solver-loss-table').innerHTML = losses.map(([name, value]) => `<tr><td>${name}</td><td>${(value * 1000).toFixed(1)} mV</td><td>${model.total > 0 ? (value / model.total * 100).toFixed(1) : '0.0'}%</td></tr>`).join('');
+  const warning = document.getElementById('solver-warning');
+  if (model.utilization > 0.85) {
+    warning.textContent = 'High reactant utilization: the average-composition model is clamped at 95%. Increase flow or reduce current for a physically sustainable operating point.';
+    warning.classList.add('visible');
+  } else if (model.voltage <= 0.01 && state.mode !== MODE.OCV) {
+    warning.textContent = 'Terminal voltage has collapsed at this operating point. Reduce current, increase temperature, or reduce degradation.';
+    warning.classList.add('visible');
+  } else {
+    warning.classList.remove('visible');
+  }
+}
+
+function updateModelFromLab() {
+  syncOperatingControls();
+  updateScienceUI();
+  updatePotentialPanel();
+  updateAdvancedLab();
+}
+
+function computeIVCurve() {
+  const mode = state.mode === MODE.SOEC ? MODE.SOEC : MODE.SOFC;
+  return Array.from({ length: 61 }, (_, index) => {
+    const current = index * 250;
+    const model = calculatePotential({ currentDensity: current, mode });
+    return { current, voltage: model.voltage, power: model.powerDensity, efficiency: model.efficiency };
+  });
+}
+
+function drawIVChart(curve) {
+  const canvas = document.getElementById('iv-chart');
+  if (!canvas.getBoundingClientRect().width) return;
+  const { ctx, width, height } = prepareCanvas(canvas);
+  const current = state.currentDensity;
+  const voltageSeries = [{ name: 'Voltage', color: '#00e5ff', points: curve.map(point => [point.current, point.voltage]) }];
+  const powerSeries = [{ name: 'Power', color: '#00e676', points: curve.map(point => [point.current, point.power / 1000]) }];
+  if (width > 700) {
+    plotRegion(ctx, { x: 0, y: 0, w: width / 2, h: height }, { series: voltageSeries, xLabel: 'Current density [A/m²]', yLabel: 'Voltage [V]', xMin: 0, xMax: 15000, yMin: 0, markerX: current });
+    plotRegion(ctx, { x: width / 2, y: 0, w: width / 2, h: height }, { series: powerSeries, xLabel: 'Current density [A/m²]', yLabel: 'Power [kW/m²]', xMin: 0, xMax: 15000, yMin: 0, markerX: current });
+  } else {
+    plotRegion(ctx, { x: 0, y: 0, w: width, h: height / 2 }, { series: voltageSeries, xLabel: 'Current density [A/m²]', yLabel: 'Voltage [V]', xMin: 0, xMax: 15000, yMin: 0, markerX: current });
+    plotRegion(ctx, { x: 0, y: height / 2, w: width, h: height / 2 }, { series: powerSeries, xLabel: 'Current density [A/m²]', yLabel: 'Power [kW/m²]', xMin: 0, xMax: 15000, yMin: 0, markerX: current });
+  }
+}
+
+function updateIVLab() {
+  const curve = computeIVCurve();
+  drawIVChart(curve);
+  const model = calculatePotential();
+  const peak = curve.reduce((best, point) => point.power > best.power ? point : best, curve[0]);
+  document.getElementById('iv-current').textContent = `${state.currentDensity.toLocaleString()} A/m²`;
+  document.getElementById('iv-voltage').textContent = `${model.voltage.toFixed(3)} V`;
+  document.getElementById('iv-power').textContent = `${(model.powerDensity / 1000).toFixed(2)} kW/m²`;
+  document.getElementById('iv-peak').textContent = `${(peak.power / 1000).toFixed(2)} kW/m²`;
+}
+
+function updateAdvancedLab() {
+  updateMissionBadge();
+  if (!labState.open) return;
+  syncLabControls();
+  if (labState.page === 'solver') updateSolverLab();
+  if (labState.page === 'iv') updateIVLab();
+  if (labState.page === 'eis') updateEISLab();
+  if (labState.page === 'degradation') updateDegradationLab();
+  if (labState.page === 'missions') renderMissions();
+}
+
+document.getElementById('btn-advanced-lab').addEventListener('click', () => openLab('solver'));
+document.getElementById('btn-focus-lab').addEventListener('click', () => openLab('solver'));
+document.getElementById('btn-missions').addEventListener('click', () => openLab('missions'));
+document.getElementById('lab-close').addEventListener('click', closeLab);
+document.querySelectorAll('.lab-nav-button').forEach(button => button.addEventListener('click', () => showLabPage(button.dataset.labPage)));
+document.querySelectorAll('[data-lab-mode]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.labMode)));
+document.getElementById('lab-current').addEventListener('input', event => { handleCurrentInput(event.target.value); updateAdvancedLab(); });
+document.getElementById('lab-temp').addEventListener('input', event => { handleTemperatureInput(event.target.value); updateAdvancedLab(); });
+for (const [id, key] of [['lab-h2', 'h2'], ['lab-o2', 'o2']]) {
+  document.getElementById(id).addEventListener('input', event => {
+    state.gas = { ...state.gas, [key]: Number(event.target.value) / 100 };
+    updateModelFromLab();
+  });
+}
+document.getElementById('lab-flow').addEventListener('input', event => { state.fuelFlowMlMin = Number(event.target.value); updateModelFromLab(); });
+document.getElementById('lab-alpha').addEventListener('input', event => { state.alpha = Number(event.target.value) / 100; updateModelFromLab(); });
+document.getElementById('lab-hours').addEventListener('input', event => { state.degradationHours = Number(event.target.value); updateModelFromLab(); });
+document.getElementById('solver-reset').addEventListener('click', () => {
+  state.gas = { h2: 0.5, o2: 0.21 };
+  state.alpha = 0.5;
+  state.fuelFlowMlMin = 500;
+  state.degradationHours = 0;
+  state.degradationRates = { ni: 1, ohm: 1 };
+  state.temperatureC = 858;
+  state.currentDensity = 5000;
+  setMode(MODE.SOFC);
+  updateModelFromLab();
+});
+document.getElementById('solver-export').addEventListener('click', () => {
+  const payload = {
+    timestamp: new Date().toISOString(),
+    inputs: {
+      mode: state.mode, currentDensity: state.currentDensity, temperatureC: state.temperatureC,
+      gas: state.gas, alpha: state.alpha, areaCm2: state.areaCm2,
+      fuelFlowMlMin: state.fuelFlowMlMin, degradationHours: state.degradationHours,
+      degradationRates: state.degradationRates,
+    },
+    results: calculatePotential(),
+  };
+  downloadFile('socview-scenario.json', JSON.stringify(payload, null, 2), 'application/json');
+  completeMission('data-export');
+});
+document.getElementById('iv-run').addEventListener('click', () => startSweep('iv'));
+document.getElementById('iv-export').addEventListener('click', () => {
+  const curve = computeIVCurve();
+  const csv = 'current_density_A_m2,voltage_V,power_density_W_m2,efficiency\n' + curve.map(point => `${point.current},${point.voltage},${point.power},${point.efficiency}`).join('\n');
+  downloadFile('socview-iv-curve.csv', csv, 'text/csv');
+});
+window.addEventListener('resize', () => { if (labState.open) updateAdvancedLab(); });
+
+function rqImpedance(resistance, q, exponent, omega) {
+  const power = omega ** exponent;
+  const angle = exponent * Math.PI / 2;
+  const a = 1 + resistance * q * power * Math.cos(angle);
+  const b = resistance * q * power * Math.sin(angle);
+  const denominator = a * a + b * b;
+  return { re: resistance * a / denominator, im: -resistance * b / denominator };
+}
+
+function impedanceAt(frequency) {
+  const omega = 2 * Math.PI * frequency;
+  const activation = rqImpedance(labState.eis.rAct, 0.02, labState.eis.nAct, omega);
+  const diffusion = rqImpedance(labState.eis.rDiff, 0.5, labState.eis.nDiff, omega);
+  const re = labState.eis.rOhm + activation.re + diffusion.re;
+  const im = activation.im + diffusion.im;
+  return { re, im, magnitude: Math.hypot(re, im), phase: Math.atan2(im, re) * 180 / Math.PI };
+}
+
+function eisProbeFrequency() {
+  return 10 ** (-1 + 6 * labState.eis.probe / 1000);
+}
+
+function eisSpectrum() {
+  return Array.from({ length: 81 }, (_, index) => {
+    const frequency = 10 ** (-1 + 6 * index / 80);
+    return { frequency, ...impedanceAt(frequency) };
+  });
+}
+
+function drawEISChart() {
+  const canvas = document.getElementById('eis-chart');
+  if (!canvas.getBoundingClientRect().width) return;
+  const compact = canvas.getBoundingClientRect().width < 900;
+  canvas.style.height = compact ? '720px' : '340px';
+  const { ctx, width, height } = prepareCanvas(canvas);
+  const spectrum = eisSpectrum();
+  const probeFrequency = eisProbeFrequency();
+  const probe = impedanceAt(probeFrequency);
+  const nyquist = [{ name: '−Im(Z)', color: '#00e5ff', points: spectrum.map(point => [point.re, -point.im]) }];
+  const magnitude = [{ name: '|Z|', color: '#00e676', points: spectrum.map(point => [point.frequency, point.magnitude]) }];
+  const phase = [{ name: 'Phase', color: '#ffb300', points: spectrum.map(point => [point.frequency, point.phase]) }];
+  const common = { xMin: 0.1, xMax: 100000, logX: true, markerX: probeFrequency, tickFormat: value => value >= 1000 ? `${(value / 1000).toFixed(value < 10000 ? 1 : 0)}k` : value >= 1 ? value.toFixed(value < 10 ? 1 : 0) : value.toFixed(1) };
+  if (!compact) {
+    const third = width / 3;
+    plotRegion(ctx, { x: 0, y: 0, w: third, h: height }, { series: nyquist, xLabel: 'Re(Z) [Ω]', yLabel: '−Im(Z) [Ω]', xMin: 0, yMin: 0, markerX: probe.re });
+    plotRegion(ctx, { x: third, y: 0, w: third, h: height }, { ...common, series: magnitude, xLabel: 'Frequency [Hz]', yLabel: '|Z| [Ω]' });
+    plotRegion(ctx, { x: 2 * third, y: 0, w: third, h: height }, { ...common, series: phase, xLabel: 'Frequency [Hz]', yLabel: 'Phase [°]', yMin: -90, yMax: 0 });
+  } else {
+    plotRegion(ctx, { x: 0, y: 0, w: width, h: height / 3 }, { series: nyquist, xLabel: 'Re(Z) [Ω]', yLabel: '−Im(Z) [Ω]', xMin: 0, yMin: 0, markerX: probe.re });
+    plotRegion(ctx, { x: 0, y: height / 3, w: width, h: height / 3 }, { ...common, series: magnitude, xLabel: 'Frequency [Hz]', yLabel: '|Z| [Ω]' });
+    plotRegion(ctx, { x: 0, y: 2 * height / 3, w: width, h: height / 3 }, { ...common, series: phase, xLabel: 'Frequency [Hz]', yLabel: 'Phase [°]', yMin: -90, yMax: 0 });
+  }
+}
+
+function updateEISLab() {
+  const frequency = eisProbeFrequency();
+  const impedance = impedanceAt(frequency);
+  document.getElementById('eis-frequency').value = labState.eis.probe;
+  const frequencyText = frequency >= 1000 ? `${(frequency / 1000).toFixed(2)} kHz` : `${frequency.toFixed(2)} Hz`;
+  document.getElementById('eis-rohm-val').textContent = `${labState.eis.rOhm.toFixed(2)} Ω`;
+  document.getElementById('eis-ract-val').textContent = `${labState.eis.rAct.toFixed(2)} Ω`;
+  document.getElementById('eis-rdiff-val').textContent = `${labState.eis.rDiff.toFixed(2)} Ω`;
+  document.getElementById('eis-nact-val').textContent = labState.eis.nAct.toFixed(2);
+  document.getElementById('eis-ndiff-val').textContent = labState.eis.nDiff.toFixed(2);
+  document.getElementById('eis-probe-val').textContent = frequencyText;
+  document.getElementById('eis-frequency-val').textContent = frequencyText;
+  document.getElementById('eis-zreal').textContent = `${impedance.re.toFixed(4)} Ω`;
+  document.getElementById('eis-zimag').textContent = `${impedance.im.toFixed(4)} Ω`;
+  document.getElementById('eis-phase').textContent = `${impedance.phase.toFixed(2)}°`;
+  drawEISChart();
+}
+
+for (const [id, key] of [['eis-rohm', 'rOhm'], ['eis-ract', 'rAct'], ['eis-rdiff', 'rDiff'], ['eis-nact', 'nAct'], ['eis-ndiff', 'nDiff']]) {
+  document.getElementById(id).addEventListener('input', event => {
+    labState.eis[key] = Number(event.target.value);
+    updateEISLab();
+  });
+}
+document.getElementById('eis-frequency').addEventListener('input', event => {
+  labState.eis.probe = Number(event.target.value);
+  updateEISLab();
+});
+document.getElementById('eis-run').addEventListener('click', () => startSweep('eis'));
+
+function degradationCurve() {
+  const current = state.currentDensity || state.lastCurrent || 5000;
+  return Array.from({ length: 41 }, (_, index) => {
+    const hours = index * 2500;
+    const sofc = calculatePotential({ degradationHours: hours, currentDensity: current, mode: MODE.SOFC });
+    const soec = calculatePotential({ degradationHours: hours, currentDensity: current, mode: MODE.SOEC });
+    return { hours, sofc: sofc.voltage, soec: soec.voltage };
+  });
+}
+
+function drawDegradationChart(curve) {
+  const canvas = document.getElementById('deg-chart');
+  if (!canvas.getBoundingClientRect().width) return;
+  const { ctx, width, height } = prepareCanvas(canvas);
+  plotRegion(ctx, { x: 0, y: 0, w: width, h: height }, {
+    series: [
+      { name: 'SOFC voltage', color: '#00e5ff', points: curve.map(point => [point.hours, point.sofc]) },
+      { name: 'SOEC voltage', color: '#ffb300', points: curve.map(point => [point.hours, point.soec]) },
+    ],
+    xLabel: 'Operating time [h]', yLabel: 'Terminal voltage [V]',
+    xMin: 0, xMax: 100000, yMin: 0, markerX: state.degradationHours,
+    tickFormat: value => Math.abs(value) >= 1000 ? `${(value / 1000).toFixed(0)}k` : value.toFixed(1),
+  });
+}
+
+function degradationThresholdCrossing() {
+  const mode = state.mode === MODE.SOEC ? MODE.SOEC : MODE.SOFC;
+  const threshold = mode === MODE.SOEC ? 1.5 : 0.7;
+  const current = state.currentDensity || state.lastCurrent || 5000;
+  for (let hours = 0; hours <= 100000; hours += 500) {
+    const voltage = calculatePotential({ degradationHours: hours, currentDensity: current, mode }).voltage;
+    if (mode === MODE.SOFC ? voltage <= threshold : voltage >= threshold) return hours;
+  }
+  return null;
+}
+
+function updateDegradationLab() {
+  const model = calculatePotential();
+  const crossing = degradationThresholdCrossing();
+  document.getElementById('deg-hours-val').textContent = `${(state.degradationHours / 1000).toFixed(1)} kh`;
+  document.getElementById('deg-ni-val').textContent = `${state.degradationRates.ni.toFixed(1)}×`;
+  document.getElementById('deg-ohm-val').textContent = `${state.degradationRates.ohm.toFixed(1)}×`;
+  document.getElementById('deg-voltage').textContent = `${model.voltage.toFixed(3)} V`;
+  document.getElementById('deg-pol-factor').textContent = `${model.factors.ni.toFixed(3)}×`;
+  document.getElementById('deg-ohm-factor').textContent = `${model.factors.ohm.toFixed(3)}×`;
+  document.getElementById('deg-life').textContent = crossing === null ? '> 100 kh' : `${(crossing / 1000).toFixed(1)} kh`;
+  drawDegradationChart(degradationCurve());
+  if (state.degradationHours >= 50000) completeMission('degradation-forecaster');
+}
+
+document.getElementById('deg-hours').addEventListener('input', event => { state.degradationHours = Number(event.target.value); updateModelFromLab(); });
+document.getElementById('deg-ni').addEventListener('input', event => { state.degradationRates = { ...state.degradationRates, ni: Number(event.target.value) }; updateModelFromLab(); });
+document.getElementById('deg-ohm').addEventListener('input', event => { state.degradationRates = { ...state.degradationRates, ohm: Number(event.target.value) }; updateModelFromLab(); });
+document.getElementById('deg-run').addEventListener('click', () => startSweep('deg'));
+document.getElementById('deg-export').addEventListener('click', () => {
+  const csv = 'hours,sofc_voltage_V,soec_voltage_V\n' + degradationCurve().map(point => `${point.hours},${point.sofc},${point.soec}`).join('\n');
+  downloadFile('socview-degradation.csv', csv, 'text/csv');
+});
+
+const MISSIONS = [
+  {
+    id: 'first-ion', title: 'First oxide ion', xp: 100,
+    description: 'Enter the air electrode in SOFC mode and observe a complete oxygen-reduction event at a TPB.',
+    action: () => { closeLab(); setMode(MODE.SOFC); enterFocus('air_electrode'); },
+  },
+  {
+    id: 'reverse-cell', title: 'Reverse the cell', xp: 100,
+    description: 'Enter the fuel electrode and switch to SOEC to observe steam reduction and hydrogen production.',
+    action: () => { closeLab(); enterFocus('fuel_electrode'); showToast('Open States and select SOEC to reverse the reaction.'); },
+  },
+  {
+    id: 'atomic-explorer', title: 'Atomic explorer', xp: 150,
+    description: 'Zoom from the porous electrode into the atomic cation/oxide lattice and charge-transfer plane.',
+    action: () => { closeLab(); setMode(MODE.SOFC); enterFocus('air_electrode'); enterAtomic(); },
+  },
+  {
+    id: 'zone-explorer', title: 'Loss-zone navigator', xp: 150,
+    description: 'Move the overpotential probe through both the electrolyte and the air electrode.',
+    action: () => { closeLab(); if (state.focus) exitFocus(); state.probe = 0.39; updatePotentialPanel(); showToast('Drag the profile probe into the air electrode to finish.'); },
+  },
+  {
+    id: 'iv-sweep', title: 'Polarization pilot', xp: 150,
+    description: 'Run a complete 0–15 kA/m² current sweep and inspect the IV and power curves.',
+    action: () => { openLab('iv'); startSweep('iv'); },
+  },
+  {
+    id: 'eis-sweep', title: 'Impedance detective', xp: 200,
+    description: 'Sweep the EIS probe from 0.1 Hz to 100 kHz across the Nyquist and Bode plots.',
+    action: () => { openLab('eis'); startSweep('eis'); },
+  },
+  {
+    id: 'degradation-forecaster', title: 'Lifetime forecaster', xp: 200,
+    description: 'Age the coupled cell model to at least 50,000 hours and inspect the voltage penalty.',
+    action: () => { openLab('degradation'); startSweep('deg'); },
+  },
+  {
+    id: 'data-export', title: 'Data handoff', xp: 100,
+    description: 'Export a solved operating scenario as JSON for further analysis.',
+    action: () => { openLab('solver'); showToast('Use Export JSON in the operating-point workspace.'); },
+  },
+];
+
+try {
+  const saved = JSON.parse(localStorage.getItem('socview-missions-v1') || '[]');
+  if (Array.isArray(saved)) labState.completedMissions = new Set(saved);
+} catch (error) {
+  labState.completedMissions = new Set();
+}
+
+function updateMissionBadge() {
+  const xp = MISSIONS.filter(mission => labState.completedMissions.has(mission.id)).reduce((sum, mission) => sum + mission.xp, 0);
+  document.getElementById('mission-xp').textContent = `${xp} XP`;
+}
+
+function showToast(message) {
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = message;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(() => toast.remove(), 3600);
+}
+
+function completeMission(id) {
+  if (labState.completedMissions.has(id)) return;
+  const mission = MISSIONS.find(item => item.id === id);
+  if (!mission) return;
+  labState.completedMissions.add(id);
+  try {
+    localStorage.setItem('socview-missions-v1', JSON.stringify([...labState.completedMissions]));
+  } catch (error) {}
+  showToast(`Mission complete • ${mission.title} • +${mission.xp} XP`);
+  updateMissionBadge();
+  if (labState.open && labState.page === 'missions') renderMissions();
+}
+
+function handleReactionEvent() {
+  if (state.focus === 'air_electrode' && state.mode === MODE.SOFC && reactionCount > 0) completeMission('first-ion');
+}
+
+function handleMissionContext() {
+  if (state.focus === 'fuel_electrode' && state.mode === MODE.SOEC) completeMission('reverse-cell');
+  if (state.atomic) completeMission('atomic-explorer');
+}
+
+function handleProfileProbe(position) {
+  if (!labState.visitedZones) labState.visitedZones = new Set();
+  if (position >= 0.30 && position < 0.48) labState.visitedZones.add('electrolyte');
+  if (position >= 0.48 && position < 0.70) labState.visitedZones.add('air');
+  if (labState.visitedZones.has('electrolyte') && labState.visitedZones.has('air')) completeMission('zone-explorer');
+}
+
+function renderMissions() {
+  const completed = labState.completedMissions;
+  const totalXp = MISSIONS.reduce((sum, mission) => sum + mission.xp, 0);
+  const earnedXp = MISSIONS.filter(mission => completed.has(mission.id)).reduce((sum, mission) => sum + mission.xp, 0);
+  document.getElementById('mission-progress-text').textContent = `${completed.size} / ${MISSIONS.length} complete • ${earnedXp} / ${totalXp} XP`;
+  document.getElementById('mission-progress-bar').style.width = `${completed.size / MISSIONS.length * 100}%`;
+  document.getElementById('mission-list').innerHTML = MISSIONS.map(mission => {
+    const done = completed.has(mission.id);
+    return `<div class="mission-card ${done ? 'completed' : ''}"><div><h4>${mission.title}</h4><p>${mission.description}</p><div class="xp">+${mission.xp} XP</div></div>${done ? '<div class="mission-check">✓</div>' : `<button class="lab-action" type="button" data-mission-action="${mission.id}">Start</button>`}</div>`;
+  }).join('');
+  document.querySelectorAll('[data-mission-action]').forEach(button => button.addEventListener('click', () => {
+    const mission = MISSIONS.find(item => item.id === button.dataset.missionAction);
+    if (mission) mission.action();
+  }));
+  updateMissionBadge();
+}
+
+function resetMissions() {
+  labState.completedMissions.clear();
+  try { localStorage.removeItem('socview-missions-v1'); } catch (error) {}
+  renderMissions();
+  showToast('Mission progress reset.');
+}
+
+document.getElementById('missions-reset').addEventListener('click', resetMissions);
+
+window.addEventListener('keydown', event => {
+  if (event.target.matches('input, textarea, select')) return;
+  const key = event.key.toLowerCase();
+  if (key === 'escape' && labState.open) {
+    closeLab();
+    return;
+  }
+  if (labState.open) return;
+  if (key === 'l') openLab('solver');
+  if (key === 'm') openLab('missions');
+  if (key === '1') setMode(MODE.SOFC);
+  if (key === '2') setMode(MODE.SOEC);
+  if (key === '3') setMode(MODE.OCV);
+  if (key === 'a' && state.focus) state.atomic ? exitAtomic() : enterAtomic();
+});
 
 // ============================================================
 //  ANIMATION LOOP
@@ -2061,7 +3142,11 @@ updatePotentialPanel();
 animate();
 
 // Expose for debugging
-window.__soc = { scene, camera, state, setMode, enterFocus, exitFocus, calculatePotential, updatePotentialPanel, layerMeshes, microGroup };
+window.__soc = {
+  scene, camera, state, labState, setMode, enterFocus, exitFocus, calculatePotential, updatePotentialPanel,
+  layerMeshes, microGroup, openLab, closeLab, enterAtomic, exitAtomic, impedanceAt,
+  eisProbeFrequency, computeIVCurve, degradationCurve, completeMission, resetMissions, MISSIONS,
+};
 </script>
 </body>
 </html>
