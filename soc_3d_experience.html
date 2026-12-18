@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEST-SOC // Solid Oxide Cell // Interactive 3D Experience</title>
+<style>
+  :root {
+    --cyan: #00e5ff;
+    --amber: #ffb300;
+    --red: #ff3d00;
+    --green: #00e676;
+    --bg: #030308;
+    --panel: rgba(4, 12, 24, 0.82);
+    --border: rgba(0, 229, 255, 0.25);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+  body { font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', monospace; color: #cfd8dc; }
+  #scene-container { position: fixed; inset: 0; }
+  canvas { display: block; }
+
+  /* ---------- HUD ---------- */
+  .hud { position: fixed; z-index: 10; pointer-events: none; }
+  .hud * { pointer-events: auto; }
+
+  #title-block {
+    top: 20px; left: 24px;
+    border-left: 3px solid var(--cyan);
+    padding: 10px 18px;
+    background: linear-gradient(90deg, rgba(0,229,255,0.08), transparent);
+  }
+  #title-block h1 {
+    font-size: 20px; font-weight: 700; letter: 4px; letter-spacing: 4px;
+    color: var(--cyan); text-transform: uppercase;
+    text-shadow: 0 0 12px rgba(0,229,255,0.6);
+  }
+  #title-block .subtitle {
+    font-size: 11px; letter-spacing: 2px; color: #78909c; margin-top: 4px; text-transform: uppercase;
+  }
+  #title-block .mode-readout {
+    margin-top: 8px; font-size: 13px; letter-spacing: 1px;
+  }
+  #mode-label { font-weight: 700; }
+  .mode-sofc { color: var(--amber); text-shadow: 0 0 8px rgba(255,179,0,0.5); }
+  .mode-soec { color: var(--green); text-shadow: 0 0 8px rgba(0,230,118,0.5); }
+
+  /* ---------- Control panel ---------- */
+  #controls {
+    top: 20px; right: 24px; width: 280px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    backdrop-filter: blur(8px);
+  }
+  #controls h2 {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 12px;
+    border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  }
+  .control-row { margin-bottom: 14px; }
+  .control-row label {
+    display: flex; justify-content: space-between;
+    font-size: 11px; letter-spacing: 1px; color: #90a4ae;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .control-row label .val { color: var(--cyan); font-weight: 600; }
+
+  .mode-toggle { display: flex; gap: 8px; }
+  .mode-btn {
+    flex: 1; padding: 10px 0; text-align: center;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px; cursor: pointer;
+    font-size: 12px; letter-spacing: 2px; font-weight: 700;
+    color: #78909c; text-transform: uppercase;
+    transition: all 0.25s;
+  }
+  .mode-btn:hover { border-color: var(--cyan); color: #cfd8dc; }
+  .mode-btn.active-sofc {
+    background: rgba(255,179,0,0.12); border-color: var(--amber);
+    color: var(--amber); text-shadow: 0 0 8px rgba(255,179,0,0.5);
+  }
+  .mode-btn.active-soec {
+    background: rgba(0,230,118,0.12); border-color: var(--green);
+    color: var(--green); text-shadow: 0 0 8px rgba(0,230,118,0.5);
+  }
+
+  input[type=range] {
+    width: 100%; -webkit-appearance: none; appearance: none;
+    height: 4px; border-radius: 2px; outline: none; cursor: pointer;
+    background: linear-gradient(90deg, var(--cyan), rgba(0,229,255,0.15));
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--cyan); cursor: pointer;
+    box-shadow: 0 0 10px rgba(0,229,255,0.8);
+    border: 2px solid #0a1a2a;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--cyan); cursor: pointer;
+    box-shadow: 0 0 10px rgba(0,229,255,0.8);
+    border: 2px solid #0a1a2a;
+  }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; letter-spacing: 1px; color: #90a4ae;
+    text-transform: uppercase; margin-bottom: 10px; cursor: pointer;
+  }
+  .toggle-track {
+    width: 36px; height: 18px; border-radius: 9px;
+    background: rgba(255,255,255,0.1); position: relative;
+    transition: background 0.25s; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .toggle-thumb {
+    position: absolute; top: 2px; left: 2px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #78909c; transition: all 0.25s;
+  }
+  .toggle-row.on .toggle-track { background: rgba(0,229,255,0.25); border-color: var(--cyan); }
+  .toggle-row.on .toggle-thumb { left: 20px; background: var(--cyan); box-shadow: 0 0 8px rgba(0,229,255,0.8); }
+
+  /* ---------- Layer info panel ---------- */
+  #layer-info {
+    bottom: 20px; left: 24px; width: 340px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px;
+    backdrop-filter: blur(8px);
+    display: none;
+  }
+  #layer-info.visible { display: block; }
+  #layer-info h3 {
+    font-size: 14px; letter-spacing: 2px; color: var(--cyan);
+    text-transform: uppercase; margin-bottom: 4px;
+  }
+  #layer-info .layer-material {
+    font-size: 11px; color: var(--amber); letter-spacing: 1px; margin-bottom: 10px;
+  }
+  #layer-info p { font-size: 12px; line-height: 1.6; color: #b0bec5; }
+  #layer-info .reaction {
+    margin-top: 10px; padding: 8px 10px;
+    background: rgba(0,229,255,0.06);
+    border-left: 2px solid var(--cyan);
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 13px; color: var(--cyan);
+  }
+  #layer-info .close-hint {
+    margin-top: 10px; font-size: 10px; color: #546e7a; letter-spacing: 1px;
+  }
+
+  /* ---------- Legend ---------- */
+  #legend {
+    bottom: 20px; right: 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px;
+    backdrop-filter: blur(8px);
+  }
+  #legend h2 {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 10px;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; color: #b0bec5; margin-bottom: 7px; letter-spacing: 0.5px;
+  }
+  .legend-dot {
+    width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot-electron { background: #00e5ff; box-shadow: 0 0 8px #00e5ff; }
+  .dot-o2ion { background: #ff3d00; box-shadow: 0 0 8px #ff3d00; }
+  .dot-h2 { background: #e0f7fa; box-shadow: 0 0 6px #b2ebf2; }
+  .dot-o2 { background: #ff5252; box-shadow: 0 0 6px #ff5252; }
+  .dot-h2o { background: #82b1ff; box-shadow: 0 0 6px #82b1ff; }
+
+  /* ---------- Bottom hint ---------- */
+  #hint {
+    bottom: 8px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; letter-spacing: 2px; color: #455a64;
+    text-transform: uppercase; white-space: nowrap;
+  }
+
+  /* ---------- Reaction flash overlay ---------- */
+  #reaction-flash {
+    position: fixed; inset: 0; z-index: 5; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .flash-text {
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 28px; font-weight: 700; letter-spacing: 4px;
+    opacity: 0; text-transform: uppercase;
+  }
+
+  /* ---------- Loading ---------- */
+  #loading {
+    position: fixed; inset: 0; z-index: 100;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity 0.8s;
+  }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #loading .load-title {
+    font-size: 22px; letter-spacing: 6px; color: var(--cyan);
+    text-transform: uppercase; text-shadow: 0 0 20px rgba(0,229,255,0.6);
+    margin-bottom: 20px;
+  }
+  #loading .load-bar-track {
+    width: 280px; height: 2px; background: rgba(0,229,255,0.15); border-radius: 1px;
+  }
+  #loading .load-bar {
+    height: 100%; width: 0%; background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan); transition: width 0.3s;
+  }
+  #loading .load-status {
+    margin-top: 12px; font-size: 10px; letter-spacing: 3px; color: #546e7a;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Scanline overlay ---------- */
+  #scanlines {
+    position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 3px,
+      rgba(0, 229, 255, 0.015) 3px, rgba(0, 229, 255, 0.015) 4px
+    );
+  }
+  #vignette {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.5) 100%);
+  }
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<div id="scene-container"></div>
+<div id="vignette"></div>
+<div id="scanlines"></div>
+
+<div id="loading">
+  <div class="load-title">NEST&#8209;SOC</div>
+  <div class="load-bar-track"><div class="load-bar" id="load-bar"></div></div>
+  <div class="load-status" id="load-status">Initializing reactor core...</div>
+</div>
+
+<!-- HUD: Title -->
+<div id="title-block" class="hud">
+  <h1>Solid Oxide Cell</h1>
+  <div class="subtitle">Interactive Electrochemistry Explorer &mdash; NEST Project / DTU</div>
+  <div class="mode-readout">MODE: <span id="mode-label" class="mode-sofc">SOFC &mdash; Power Generation</span></div>
+</div>
+
+<!-- HUD: Controls -->
+<div id="controls" class="hud">
+  <h2>Mission Controls</h2>
+
+  <div class="control-row">
+    <label>Operating Mode</label>
+    <div class="mode-toggle">
+      <div class="mode-btn active-sofc" id="btn-sofc">SOFC</div>
+      <div class="mode-btn" id="btn-soec">SOEC</div>
+    </div>
+  </div>
+
+  <div class="control-row">
+    <label>Flow Rate <span class="val" id="speed-val">1.0&times;</span></label>
+    <input type="range" id="speed-slider" min="0" max="300" value="100">
+  </div>
+
+  <div class="control-row">
+    <label>Layer Separation <span class="val" id="explode-val">0%</span></label>
+    <input type="range" id="explode-slider" min="0" max="100" value="0">
+  </div>
+
+  <div class="control-row">
+    <label>Current Density <span class="val" id="current-val">5000 A/m&sup2;</span></label>
+    <input type="range" id="current-slider" min="500" max="15000" value="5000" step="100">
+  </div>
+
+  <div class="toggle-row on" id="toggle-labels">
+    <span>Annotations</span>
+    <div class="toggle-track"><div class="toggle-thumb"></div></div>
+  </div>
+  <div class="toggle-row on" id="toggle-circuit">
+    <span>External Circuit</span>
+    <div class="toggle-track"><div class="toggle-thumb"></div></div>
+  </div>
+  <div class="toggle-row on" id="toggle-glow">
+    <span>Energy Glow</span>
+    <div class="toggle-track"><div class="toggle-thumb"></div></div>
+  </div>
+
+  <div class="toggle-row" id="toggle-xray">
+    <span>X-Ray Electrodes</span>
+    <div class="toggle-track"><div class="toggle-thumb"></div></div>
+  </div>
+</div>
+
+<!-- HUD: Layer info (shown on click) -->
+<div id="layer-info" class="hud">
+  <h3 id="info-name">Layer</h3>
+  <div class="layer-material" id="info-material"></div>
+  <p id="info-desc"></p>
+  <div class="reaction" id="info-reaction" style="display:none"></div>
+  <div class="close-hint">Click empty space to dismiss</div>
+</div>
+
+<!-- HUD: Legend -->
+<div id="legend" class="hud">
+  <h2>Particle Legend</h2>
+  <div class="legend-item"><div class="legend-dot dot-electron"></div><span>e&#8315; &mdash; Electron (current)</span></div>
+  <div class="legend-item"><div class="legend-dot dot-o2ion"></div><span>O&#178;&#8315; &mdash; Oxide ion (electrolyte)</span></div>
+  <div class="legend-item"><div class="legend-dot dot-h2"></div><span>H&#8322; &mdash; Hydrogen fuel</span></div>
+  <div class="legend-item"><div class="legend-dot dot-o2"></div><span>O&#8322; &mdash; Oxygen (air)</span></div>
+  <div class="legend-item"><div class="legend-dot dot-h2o"></div><span>H&#8322;O &mdash; Steam</span></div>
+</div>
+
+<div id="hint" class="hud">Drag to orbit &nbsp;&bull;&nbsp; Scroll to dive into the cell &nbsp;&bull;&nbsp; Click a layer to inspect</div>
+
+<div id="reaction-flash"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+// ============================================================
+//  LOADING SEQUENCE
+// ============================================================
+const loadBar = document.getElementById('load-bar');
+const loadStatus = document.getElementById('load-status');
+const loadMessages = [
+  'Initializing reactor core...',
+  'Calibrating ion conduits...',
+  'Spinning up electron injectors...',
+  'Pressurizing gas channels...',
+  'Heap online. Welcome, operator.'
+];
+let loadStep = 0;
+const loadInterval = setInterval(() => {
+  loadStep++;
+  loadBar.style.width = (loadStep / loadMessages.length * 100) + '%';
+  if (loadStep < loadMessages.length) loadStatus.textContent = loadMessages[loadStep];
+  else {
+    clearInterval(loadInterval);
+    setTimeout(() => document.getElementById('loading').classList.add('done'), 400);
+  }
+}, 350);
+
+// ============================================================
+//  CONSTANTS & STATE
+// ============================================================
+const MODE = { SOFC: 'sofc', SOEC: 'soec' };
+const state = {
+  mode: MODE.SOFC,
+  speed: 1.0,
+  explode: 0.0,
+  currentDensity: 5000,   // A/m^2
+  showLabels: true,
+  showCircuit: true,
+  glow: true,
+  xray: false,
+};
+
+// Layer geometry (scene units, roughly proportional to real thickness ratios)
+const CELL_W = 20;   // width  (x)
+const CELL_D = 14;   // depth  (z)
+const LAYERS = [
+  { id: 'air_channel',    name: 'Air Channel',      material: 'O\u2082 / N\u2082 flow field',   h: 2.2,  color: 0x1a3a4a, edge: 0x00e5ff,
+    desc: 'Oxygen (from air) flows along this channel and diffuses into the porous air electrode. In SOEC mode, O\u2082 produced at the air electrode exits here.',
+    reaction: null },
+  { id: 'air_electrode',  name: 'Air Electrode',    material: 'LSCF\u2013CGO (perovskite)',      h: 1.6,  color: 0x4a2a3a, edge: 0xff5252,
+    desc: 'Porous cathode (SOFC) / anode (SOEC). Oxygen molecules are reduced to oxide ions here in SOFC mode; oxide ions are oxidized back to O\u2082 in SOEC mode. Electrons enter or leave via the external circuit.',
+    reaction: { sofc: '\u00bdO\u2082 + 2e\u207b \u2192 O\u00b2\u207b  (reduction)', soec: 'O\u00b2\u207b \u2192 \u00bdO\u2082 + 2e\u207b  (oxidation)' } },
+  { id: 'electrolyte',    name: 'Electrolyte',      material: 'YSZ / CGO (dense ceramic)',       h: 1.0,  color: 0x2a2a3a, edge: 0xffb300,
+    desc: 'Dense gas-tight ceramic that conducts O\u00b2\u207b ions but blocks electrons and gases. The oxide-ion flux through this layer is the heart of the cell. Typical thickness: ~10 \u00b5m.',
+    reaction: { sofc: 'O\u00b2\u207b migration: air \u2192 fuel', soec: 'O\u00b2\u207b migration: fuel \u2192 air' } },
+  { id: 'fuel_electrode', name: 'Fuel Electrode',   material: 'Ni\u2013YSZ (cermet)',            h: 1.6,  color: 0x2a3a2a, edge: 0x00e676,
+    desc: 'Porous anode (SOFC) / cathode (SOEC). Hydrogen is oxidized by oxide ions here in SOFC mode, releasing electrons. In SOEC mode, steam is split: H\u2082O + 2e\u207b \u2192 H\u2082 + O\u00b2\u207b.',
+    reaction: { sofc: 'H\u2082 + O\u00b2\u207b \u2192 H\u2082O + 2e\u207b  (oxidation)', soec: 'H\u2082O + 2e\u207b \u2192 H\u2082 + O\u00b2\u207b  (reduction)' } },
+  { id: 'fuel_channel',   name: 'Fuel Channel',     material: 'H\u2082 / H\u2082O flow field',   h: 2.2,  color: 0x1a2a3a, edge: 0x82b1ff,
+    desc: 'Fuel (H\u2082, or H\u2082O steam in electrolysis) flows along this channel and diffuses into the porous fuel electrode and support. Reaction products exit here.',
+    reaction: null },
+];
+
+// Y positions: stack from bottom (fuel side) to top (air side)
+// Order in LAYERS array is top-to-bottom for readability; we compute Y so
+// fuel_channel is at the bottom.
+const layerY = {};
+{
+  let y = 0;
+  const ordered = [...LAYERS].reverse(); // fuel_channel first (bottom)
+  for (const l of ordered) {
+    layerY[l.id] = y + l.h / 2;
+    y += l.h;
+  }
+}
+const TOTAL_H = LAYERS.reduce((s, l) => s + l.h, 0);
+const CENTER_Y = TOTAL_H / 2;
+
+// ============================================================
+//  RENDERER / SCENE / CAMERA
+// ============================================================
+const container = document.getElementById('scene-container');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+container.appendChild(renderer.domElement);
+
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(window.innerWidth, window.innerHeight);
+labelRenderer.domElement.style.position = 'absolute';
+labelRenderer.domElement.style.top = '0';
+labelRenderer.domElement.style.pointerEvents = 'none';
+container.appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x030308);
+scene.fog = new THREE.FogExp2(0x030308, 0.012);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 500);
+camera.position.set(28, 22, 30);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 3;
+controls.maxDistance = 120;
+controls.target.set(0, CENTER_Y - 4, 0);
+
+// ============================================================
+//  POST-PROCESSING (BLOOM)
+// ============================================================
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight), 0.9, 0.5, 0.15
+);
+composer.addPass(bloomPass);
+
+// ============================================================
+//  LIGHTS
+// ============================================================
+scene.add(new THREE.AmbientLight(0x334455, 1.2));
+const keyLight = new THREE.DirectionalLight(0x88ccff, 1.5);
+keyLight.position.set(20, 40, 20);
+scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0xff8844, 0.6);
+rimLight.position.set(-20, 10, -20);
+scene.add(rimLight);
+const underGlow = new THREE.PointLight(0x00e5ff, 30, 60);
+underGlow.position.set(0, -6, 0);
+scene.add(underGlow);
+
+// ============================================================
+//  ENVIRONMENT: starfield + grid
+// ============================================================
+function buildStarfield() {
+  const N = 1500;
+  const positions = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const r = 120 + Math.random() * 180;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    positions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+    positions[i*3+1] = r * Math.cos(phi);
+    positions[i*3+2] = r * Math.sin(phi) * Math.sin(theta);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const mat = new THREE.PointsMaterial({ color: 0x88aaff, size: 0.5, transparent: true, opacity: 0.6, sizeAttenuation: true });
+  scene.add(new THREE.Points(geo, mat));
+}
+buildStarfield();
+
+const grid = new THREE.GridHelper(200, 80, 0x0a2a3a, 0x061a24);
+grid.position.y = -8;
+scene.add(grid);
+
+// ============================================================
+//  CELL LAYERS
+// ============================================================
+const layerMeshes = {};
+const layerEdges = {};
+const layerLabels = {};
+const layerGroup = new THREE.Group();
+scene.add(layerGroup);
+
+function makeLabel(text, className) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  div.style.cssText = `
+    color: #00e5ff; font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    background: rgba(4,12,24,0.75); border: 1px solid rgba(0,229,255,0.3);
+    padding: 3px 10px; border-radius: 4px; white-space: nowrap;
+    font-family: monospace; text-shadow: 0 0 6px rgba(0,229,255,0.5);
+    pointer-events: none; user-select: none;
+  `;
+  if (className) div.style.color = className;
+  return new CSS2DObject(div);
+}
+
+for (const layer of LAYERS) {
+  const geo = new THREE.BoxGeometry(CELL_W, layer.h, CELL_D);
+  const mat = new THREE.MeshStandardMaterial({
+    color: layer.color,
+    transparent: true,
+    opacity: (layer.id === 'electrolyte') ? 0.85 : 0.55,
+    roughness: 0.35,
+    metalness: 0.6,
+    emissive: layer.edge,
+    emissiveIntensity: 0.04,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.y = layerY[layer.id] - CENTER_Y;
+  mesh.userData = { layerId: layer.id, baseY: mesh.position.y, info: layer };
+  layerGroup.add(mesh);
+  layerMeshes[layer.id] = mesh;
+
+  // Glowing edge outline
+  const edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(geo),
+    new THREE.LineBasicMaterial({ color: layer.edge, transparent: true, opacity: 0.7 })
+  );
+  edges.position.copy(mesh.position);
+  layerGroup.add(edges);
+  layerEdges[layer.id] = edges;
+
+  // Porous texture hint for electrodes: scattered wireframe points inside
+  if (layer.id === 'fuel_electrode' || layer.id === 'air_electrode') {
+    const pGeo = new THREE.BufferGeometry();
+    const count = 300;
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      pos[i*3]   = (Math.random() - 0.5) * CELL_W * 0.95;
+      pos[i*3+1] = (Math.random() - 0.5) * layer.h * 0.9;
+      pos[i*3+2] = (Math.random() - 0.5) * CELL_D * 0.95;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pMat = new THREE.PointsMaterial({
+      color: layer.edge, size: 0.12, transparent: true, opacity: 0.35,
+    });
+    const pores = new THREE.Points(pGeo, pMat);
+    pores.position.copy(mesh.position);
+    pores.userData = { baseY: mesh.position.y, isPores: true, layerId: layer.id };
+    layerGroup.add(pores);
+    mesh.userData.pores = pores;
+  }
+
+  // Floating label
+  const label = makeLabel(layer.name, '#' + layer.edge.toString(16).padStart(6, '0'));
+  label.position.set(-CELL_W/2 - 3, layerY[layer.id] - CENTER_Y, 0);
+  layerGroup.add(label);
+  layerLabels[layer.id] = label;
+  label.userData = { baseY: label.position.y };
+}
+
+// Triple-phase boundary glow strips (electrode | electrolyte interfaces)
+function makeTPBStrip(y, color) {
+  const geo = new THREE.PlaneGeometry(CELL_W * 0.96, CELL_D * 0.96);
+  const mat = new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity: 0.12,
+    side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const strip = new THREE.Mesh(geo, mat);
+  strip.rotation.x = -Math.PI / 2;
+  strip.position.y = y - CENTER_Y;
+  strip.userData = { baseY: strip.position.y, isTPB: true };
+  layerGroup.add(strip);
+  return strip;
+}
+const tpbFuel = makeTPBStrip(
+  layerY['fuel_electrode'] + LAYERS.find(l=>l.id==='fuel_electrode').h/2, 0x00e676);
+const tpbAir = makeTPBStrip(
+  layerY['air_electrode'] - LAYERS.find(l=>l.id==='air_electrode').h/2, 0xff5252);
+
+// ============================================================
+//  EXTERNAL CIRCUIT
+// ============================================================
+const circuitGroup = new THREE.Group();
+scene.add(circuitGroup);
+
+const wireMat = new THREE.MeshStandardMaterial({
+  color: 0x223344, emissive: 0x00e5ff, emissiveIntensity: 0.15,
+  metalness: 0.9, roughness: 0.3,
+});
+
+// Wire path: from fuel electrode (bottom) around the side to air electrode (top)
+const wireY0 = layerY['fuel_channel'] - CENTER_Y - 1;
+const wireY1 = layerY['air_channel'] - CENTER_Y + LAYERS.find(l=>l.id==='air_channel').h/2 + 1;
+const wireX = CELL_W / 2 + 6;
+
+class WirePath {
+  constructor(points) {
+    this.curve = new THREE.CatmullRomCurve3(points);
+    const tubeGeo = new THREE.TubeGeometry(this.curve, 120, 0.18, 8, false);
+    this.mesh = new THREE.Mesh(tubeGeo, wireMat);
+    circuitGroup.add(this.mesh);
+    this.length = this.curve.getLength();
+  }
+  pointAt(t) { return this.curve.getPointAt(((t % 1) + 1) % 1); }
+}
+
+const wireRight = new WirePath([
+  new THREE.Vector3( CELL_W/2, wireY0, 0),
+  new THREE.Vector3( wireX,    wireY0, 0),
+  new THREE.Vector3( wireX,    (wireY0+wireY1)/2, 0),
+  new THREE.Vector3( wireX,    wireY1, 0),
+  new THREE.Vector3( CELL_W/2, wireY1, 0),
+]);
+
+// External load / power source unit (box on the wire, right side)
+const unitGeo = new THREE.BoxGeometry(3, 4, 3);
+const unitMat = new THREE.MeshStandardMaterial({
+  color: 0x0a1a2a, emissive: 0xffb300, emissiveIntensity: 0.3,
+  metalness: 0.8, roughness: 0.2,
+  transparent: true, opacity: 0.95,
+});
+const powerUnit = new THREE.Mesh(unitGeo, unitMat);
+powerUnit.position.set(wireX, (wireY0 + wireY1) / 2, 0);
+circuitGroup.add(powerUnit);
+
+const powerUnitEdges = new THREE.LineSegments(
+  new THREE.EdgesGeometry(unitGeo),
+  new THREE.LineBasicMaterial({ color: 0xffb300, transparent: true, opacity: 0.9 })
+);
+powerUnitEdges.position.copy(powerUnit.position);
+circuitGroup.add(powerUnitEdges);
+
+const unitLabel = makeLabel('LOAD', '#ffb300');
+unitLabel.position.set(wireX, (wireY0 + wireY1) / 2 + 3.5, 0);
+circuitGroup.add(unitLabel);
+
+// ============================================================
+//  PARTICLE SYSTEMS
+// ============================================================
+
+// Shared sprite texture (radial glow)
+function makeGlowTexture(inner, outer) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, inner);
+  g.addColorStop(0.4, outer);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c);
+  return tex;
+}
+const texElectron = makeGlowTexture('rgba(255,255,255,1)', 'rgba(0,229,255,0.8)');
+const texO2ion   = makeGlowTexture('rgba(255,220,200,1)', 'rgba(255,61,0,0.8)');
+const texH2      = makeGlowTexture('rgba(255,255,255,1)', 'rgba(178,235,242,0.7)');
+const texO2      = makeGlowTexture('rgba(255,255,255,1)', 'rgba(255,82,82,0.7)');
+const texH2O     = makeGlowTexture('rgba(255,255,255,1)', 'rgba(130,177,255,0.7)');
+
+class ParticleFlow {
+  /**
+   * @param {object} opts
+   *   count, texture, size, color,
+   *   pathFn(t) -> THREE.Vector3   position along path, t in [0,1)
+   *   speed     base speed (path fractions per second)
+   *   spread    random radial spread perpendicular to travel
+   *   direction +1 / -1 (flipped in SOEC where relevant)
+   */
+  constructor(opts) {
+    this.opts = opts;
+    this.count = opts.count;
+    this.t = new Float32Array(this.count);
+    this.offsets = [];
+    for (let i = 0; i < this.count; i++) {
+      this.t[i] = Math.random();
+      this.offsets.push({
+        x: (Math.random() - 0.5) * (opts.spreadX || 0),
+        y: (Math.random() - 0.5) * (opts.spreadY || 0),
+        z: (Math.random() - 0.5) * (opts.spreadZ || 0),
+        spd: 0.7 + Math.random() * 0.6,
+      });
+    }
+    const geo = new THREE.BufferGeometry();
+    this.positions = new Float32Array(this.count * 3);
+    geo.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
+    this.mat = new THREE.PointsMaterial({
+      size: opts.size,
+      map: opts.texture,
+      transparent: true,
+      opacity: opts.opacity ?? 0.95,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      color: opts.color ?? 0xffffff,
+      sizeAttenuation: true,
+    });
+    this.points = new THREE.Points(geo, this.mat);
+    this.points.frustumCulled = false;
+    scene.add(this.points);
+  }
+
+  update(dt, timeScale, direction) {
+    const { pathFn } = this.opts;
+    const baseSpeed = this.opts.speed * timeScale * direction;
+    for (let i = 0; i < this.count; i++) {
+      this.t[i] += dt * baseSpeed * this.offsets[i].spd;
+      this.t[i] = ((this.t[i] % 1) + 1) % 1;
+      const p = pathFn(this.t[i]);
+      const o = this.offsets[i];
+      this.positions[i*3]   = p.x + o.x;
+      this.positions[i*3+1] = p.y + o.y;
+      this.positions[i*3+2] = p.z + o.z;
+    }
+    this.points.geometry.attributes.position.needsUpdate = true;
+  }
+
+  setVisible(v) { this.points.visible = v; }
+}
+
+// ----- Path helpers -----
+const fuelChanY   = layerY['fuel_channel']   - CENTER_Y;
+const fuelElecY   = layerY['fuel_electrode'] - CENTER_Y;
+const electY      = layerY['electrolyte']    - CENTER_Y;
+const airElecY    = layerY['air_electrode']  - CENTER_Y;
+const airChanY    = layerY['air_channel']    - CENTER_Y;
+
+const fuelElecH = LAYERS.find(l=>l.id==='fuel_electrode').h;
+const electH    = LAYERS.find(l=>l.id==='electrolyte').h;
+const airElecH  = LAYERS.find(l=>l.id==='air_electrode').h;
+const fuelChanH = LAYERS.find(l=>l.id==='fuel_channel').h;
+const airChanH  = LAYERS.find(l=>l.id==='air_channel').h;
+
+// Electron path through external circuit (right wire).
+// SOFC: electrons flow fuel -> air (anode to cathode through load).
+// SOEC: electrons flow air -> fuel (power source pumps them).
+function electronCircuitPath(t) {
+  // t in [0,1): 0 at fuel electrode surface, goes right, up, left to air electrode
+  return wireRight.pointAt(t);
+}
+
+// Electrons inside electrodes (vertical drift towards/away from electrolyte)
+function electronFuelElectrodePath(t) {
+  // From fuel channel side of fuel electrode to the electrolyte interface
+  const y0 = fuelElecY - fuelElecH/2;
+  const y1 = fuelElecY + fuelElecH/2;
+  return new THREE.Vector3(0, y0 + (y1 - y0) * t, 0);
+}
+
+// O2- ion path through electrolyte.
+// SOFC: air -> fuel (downward). SOEC: fuel -> air (upward).
+function oxideIonPath(t) {
+  const y0 = electY - electH/2;  // fuel side
+  const y1 = electY + electH/2;  // air side
+  return new THREE.Vector3(0, y0 + (y1 - y0) * t, 0);
+}
+
+// Gas flow through fuel channel (horizontal, along x)
+function fuelChannelPath(t) {
+  return new THREE.Vector3(
+    -CELL_W/2 + CELL_W * t,
+    fuelChanY,
+    0
+  );
+}
+function airChannelPath(t) {
+  return new THREE.Vector3(
+    CELL_W/2 - CELL_W * t,   // air flows opposite direction (co-flow vs counter-flow; visual choice)
+    airChanY,
+    0
+  );
+}
+
+// Gas diffusion through porous electrodes (vertical)
+function fuelElectrodeDiffusionPath(t) {
+  const y0 = fuelElecY - fuelElecH/2;
+  const y1 = fuelElecY + fuelElecH/2;
+  return new THREE.Vector3(0, y0 + (y1-y0)*t, 0);
+}
+function airElectrodeDiffusionPath(t) {
+  const y0 = airElecY - airElecH/2;
+  const y1 = airElecY + airElecH/2;
+  return new THREE.Vector3(0, y0 + (y1-y0)*t, 0);
+}
+
+// ----- Create particle flows -----
+const flows = {};
+
+// Electrons in external circuit
+flows.electronsCircuit = new ParticleFlow({
+  count: 120, texture: texElectron, size: 1.1, color: 0x00e5ff,
+  pathFn: electronCircuitPath, speed: 0.12,
+  spreadX: 0.3, spreadY: 0.3, spreadZ: 0.3,
+});
+
+// Electrons drifting inside fuel electrode (vertical)
+flows.electronsFuel = new ParticleFlow({
+  count: 60, texture: texElectron, size: 0.9, color: 0x00e5ff,
+  pathFn: electronFuelElectrodePath, speed: 0.25,
+  spreadX: CELL_W * 0.9, spreadY: 0.2, spreadZ: CELL_D * 0.9,
+});
+
+// Electrons drifting inside air electrode (vertical)
+flows.electronsAir = new ParticleFlow({
+  count: 60, texture: texElectron, size: 0.9, color: 0x00e5ff,
+  pathFn: (t) => {
+    const y0 = airElecY - airElecH/2;
+    const y1 = airElecY + airElecH/2;
+    return new THREE.Vector3(0, y0 + (y1-y0)*t, 0);
+  },
+  speed: 0.25,
+  spreadX: CELL_W * 0.9, spreadY: 0.2, spreadZ: CELL_D * 0.9,
+});
+
+// Oxide ions through electrolyte
+flows.oxideIons = new ParticleFlow({
+  count: 90, texture: texO2ion, size: 1.6, color: 0xff3d00,
+  pathFn: oxideIonPath, speed: 0.18,
+  spreadX: CELL_W * 0.92, spreadY: 0.1, spreadZ: CELL_D * 0.92,
+});
+
+// H2 in fuel channel
+flows.h2Channel = new ParticleFlow({
+  count: 70, texture: texH2, size: 0.8, color: 0xe0f7fa,
+  pathFn: fuelChannelPath, speed: 0.06,
+  spreadX: 0.3, spreadY: fuelChanH * 0.7, spreadZ: CELL_D * 0.85,
+});
+
+// H2O in fuel channel
+flows.h2oChannel = new ParticleFlow({
+  count: 50, texture: texH2O, size: 1.0, color: 0x82b1ff,
+  pathFn: fuelChannelPath, speed: 0.06,
+  spreadX: 0.3, spreadY: fuelChanH * 0.7, spreadZ: CELL_D * 0.85,
+});
+
+// O2 in air channel
+flows.o2Channel = new ParticleFlow({
+  count: 70, texture: texO2, size: 0.9, color: 0xff5252,
+  pathFn: airChannelPath, speed: 0.06,
+  spreadX: 0.3, spreadY: airChanH * 0.7, spreadZ: CELL_D * 0.85,
+});
+
+// Gas diffusion in fuel electrode (H2 down towards electrolyte in SOFC)
+flows.h2Diffuse = new ParticleFlow({
+  count: 40, texture: texH2, size: 0.7, color: 0xe0f7fa,
+  pathFn: fuelElectrodeDiffusionPath, speed: 0.10,
+  spreadX: CELL_W * 0.9, spreadY: 0.1, spreadZ: CELL_D * 0.9,
+});
+
+// Gas diffusion in air electrode (O2 down towards electrolyte in SOFC)
+flows.o2Diffuse = new ParticleFlow({
+  count: 40, texture: texO2, size: 0.8, color: 0xff5252,
+  pathFn: airElectrodeDiffusionPath, speed: 0.10,
+  spreadX: CELL_W * 0.9, spreadY: 0.1, spreadZ: CELL_D * 0.9,
+});
+
+// ============================================================
+//  REACTION FLASHES at triple-phase boundaries
+// ============================================================
+const flashes = [];
+function spawnFlash(y, colorHex, text) {
+  const div = document.createElement('div');
+  div.className = 'flash-text';
+  div.textContent = text;
+  div.style.color = '#' + colorHex.toString(16).padStart(6,'0');
+  div.style.textShadow = `0 0 20px #${colorHex.toString(16).padStart(6,'0')}`;
+  document.getElementById('reaction-flash').appendChild(div);
+
+  // Project 3D position to screen
+  const vec = new THREE.Vector3((Math.random()-0.5)*CELL_W*0.7, y, (Math.random()-0.5)*CELL_D*0.7);
+  flashes.push({ div, vec, life: 1.0 });
+}
+
+let flashTimer = 0;
+function updateFlashes(dt) {
+  flashTimer -= dt;
+  if (flashTimer <= 0) {
+    flashTimer = 0.4 + Math.random() * 0.8;
+    if (state.mode === MODE.SOFC) {
+      if (Math.random() < 0.5)
+        spawnFlash(fuelElecY + fuelElecH/2, 0x00e676, 'H\u2082 + O\u00b2\u207b \u2192 H\u2082O + 2e\u207b');
+      else
+        spawnFlash(airElecY - airElecH/2, 0xff5252, '\u00bdO\u2082 + 2e\u207b \u2192 O\u00b2\u207b');
+    } else {
+      if (Math.random() < 0.5)
+        spawnFlash(fuelElecY + fuelElecH/2, 0x00e676, 'H\u2082O + 2e\u207b \u2192 H\u2082 + O\u00b2\u207b');
+      else
+        spawnFlash(airElecY - airElecH/2, 0xff5252, 'O\u00b2\u207b \u2192 \u00bdO\u2082 + 2e\u207b');
+    }
+  }
+
+  for (let i = flashes.length - 1; i >= 0; i--) {
+    const f = flashes[i];
+    f.life -= dt * 0.8;
+    f.vec.y += dt * 2;
+    if (f.life <= 0) {
+      f.div.remove();
+      flashes.splice(i, 1);
+      continue;
+    }
+    const projected = f.vec.clone().project(camera);
+    const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+    const y = (-projected.y * 0.5 + 0.5) * window.innerHeight;
+    f.div.style.position = 'absolute';
+    f.div.style.left = x + 'px';
+    f.div.style.top = y + 'px';
+    f.div.style.transform = 'translate(-50%, -50%)';
+    f.div.style.opacity = Math.max(0, f.life * 0.9);
+    f.div.style.fontSize = '16px';
+  }
+}
+
+// ============================================================
+//  MODE SWITCHING
+// ============================================================
+const modeLabel = document.getElementById('mode-label');
+const btnSOFC = document.getElementById('btn-sofc');
+const btnSOEC = document.getElementById('btn-soec');
+
+function setMode(mode) {
+  state.mode = mode;
+  if (mode === MODE.SOFC) {
+    modeLabel.textContent = 'SOFC \u2014 Power Generation';
+    modeLabel.className = 'mode-sofc';
+    btnSOFC.className = 'mode-btn active-sofc';
+    btnSOEC.className = 'mode-btn';
+    unitLabel.element.textContent = 'LOAD';
+    unitLabel.element.style.color = '#ffb300';
+    powerUnit.material.emissive.setHex(0xffb300);
+    powerUnitEdges.material.color.setHex(0xffb300);
+    // H2 consumed, H2O produced at fuel side; O2 consumed at air side
+    flows.h2Channel.mat.opacity = 0.95;
+    flows.h2oChannel.mat.opacity = 0.35;
+    flows.o2Channel.mat.opacity = 0.95;
+  } else {
+    modeLabel.textContent = 'SOEC \u2014 Electrolysis (H\u2082 production)';
+    modeLabel.className = 'mode-soec';
+    btnSOFC.className = 'mode-btn';
+    btnSOEC.className = 'mode-btn active-soec';
+    unitLabel.element.textContent = 'POWER';
+    unitLabel.element.style.color = '#00e676';
+    powerUnit.material.emissive.setHex(0x00e676);
+    powerUnitEdges.material.color.setHex(0x00e676);
+    // Steam fed, H2 produced; O2 produced at air side
+    flows.h2Channel.mat.opacity = 0.35;
+    flows.h2oChannel.mat.opacity = 0.95;
+    flows.o2Channel.mat.opacity = 0.5;
+  }
+  // Refresh reaction text if a layer info panel is open
+  const rxn = document.getElementById('info-reaction');
+  if (infoPanel.classList.contains('visible') && rxn.style.display !== 'none') {
+    const name = document.getElementById('info-name').textContent;
+    const layer = LAYERS.find(l => l.name === name);
+    if (layer && layer.reaction) {
+      rxn.textContent = mode === MODE.SOFC ? layer.reaction.sofc : layer.reaction.soec;
+    }
+  }
+}
+
+btnSOFC.addEventListener('click', () => setMode(MODE.SOFC));
+btnSOEC.addEventListener('click', () => setMode(MODE.SOEC));
+
+// ============================================================
+//  UI BINDINGS
+// ============================================================
+document.getElementById('speed-slider').addEventListener('input', (e) => {
+  state.speed = e.target.value / 100;
+  document.getElementById('speed-val').textContent = state.speed.toFixed(1) + '\u00d7';
+});
+document.getElementById('explode-slider').addEventListener('input', (e) => {
+  state.explode = e.target.value / 100;
+  document.getElementById('explode-val').textContent = e.target.value + '%';
+});
+document.getElementById('current-slider').addEventListener('input', (e) => {
+  state.currentDensity = +e.target.value;
+  document.getElementById('current-val').textContent = state.currentDensity.toLocaleString() + ' A/m\u00b2';
+});
+
+function bindToggle(id, key, onChange) {
+  const el = document.getElementById(id);
+  el.addEventListener('click', () => {
+    state[key] = !state[key];
+    el.classList.toggle('on', state[key]);
+    if (onChange) onChange(state[key]);
+  });
+}
+bindToggle('toggle-labels', 'showLabels', (v) => {
+  for (const id in layerLabels) layerLabels[id].visible = v;
+  unitLabel.visible = v;
+});
+bindToggle('toggle-circuit', 'showCircuit', (v) => {
+  circuitGroup.visible = v;
+  flows.electronsCircuit.setVisible(v);
+});
+bindToggle('toggle-glow', 'glow', (v) => {
+  bloomPass.enabled = v;
+});
+bindToggle('toggle-xray', 'xray', (v) => {
+  for (const id of ['fuel_electrode', 'air_electrode']) {
+    const m = layerMeshes[id];
+    m.material.opacity = v ? 0.15 : 0.55;
+    m.material.depthWrite = !v;
+  }
+});
+
+// ============================================================
+//  RAYCASTING: click a layer to inspect
+// ============================================================
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+const infoPanel = document.getElementById('layer-info');
+
+renderer.domElement.addEventListener('click', (e) => {
+  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(Object.values(layerMeshes));
+  if (hits.length > 0) {
+    const info = hits[0].object.userData.info;
+    document.getElementById('info-name').textContent = info.name;
+    document.getElementById('info-material').textContent = info.material;
+    document.getElementById('info-desc').textContent = info.desc;
+    const rxn = document.getElementById('info-reaction');
+    if (info.reaction) {
+      rxn.style.display = 'block';
+      rxn.textContent = state.mode === MODE.SOFC ? info.reaction.sofc : info.reaction.soec;
+    } else {
+      rxn.style.display = 'none';
+    }
+    infoPanel.classList.add('visible');
+  } else {
+    infoPanel.classList.remove('visible');
+  }
+});
+
+// ============================================================
+//  EXPLODE VIEW
+// ============================================================
+function updateExplode() {
+  const gap = state.explode * 6;
+  // Order from bottom: fuel_channel(0), fuel_electrode(1), electrolyte(2), air_electrode(3), air_channel(4)
+  const order = ['fuel_channel', 'fuel_electrode', 'electrolyte', 'air_electrode', 'air_channel'];
+  order.forEach((id, i) => {
+    const offset = (i - 2) * gap;
+    const mesh = layerMeshes[id];
+    mesh.position.y = mesh.userData.baseY + offset;
+    layerEdges[id].position.y = mesh.userData.baseY + offset;
+    if (mesh.userData.pores) mesh.userData.pores.position.y = mesh.userData.baseY + offset;
+    layerLabels[id].position.y = labelY(id) + offset;
+  });
+  tpbFuel.position.y = tpbFuel.userData.baseY + (1 - 2) * gap;
+  tpbAir.position.y  = tpbAir.userData.baseY  + (3 - 2) * gap;
+}
+function labelY(id) {
+  return layerLabels[id].userData.baseY;
+}
+
+// ============================================================
+//  ANIMATION LOOP
+// ============================================================
+const clock = new THREE.Clock();
+let elapsed = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt;
+
+  const speed = state.speed;
+  const sofc = state.mode === MODE.SOFC;
+
+  // Current density scales particle speed
+  const currentScale = state.currentDensity / 5000;
+
+  // --- Electron flows ---
+  // SOFC: electrons flow fuel -> air through external circuit (anode to cathode).
+  //       In the fuel electrode they drift towards the channel (released by H2 oxidation
+  //       at the electrolyte interface, then conducted out). In the air electrode they
+  //       drift towards the electrolyte (consumed by O2 reduction).
+  // SOEC: reversed.
+  const circuitDir = sofc ? 1 : -1;
+  flows.electronsCircuit.update(dt, speed * currentScale, circuitDir);
+
+  // Fuel electrode electrons: SOFC they move down (towards channel, away from electrolyte
+  // where they are released); SOEC they move up (towards electrolyte where consumed).
+  flows.electronsFuel.update(dt, speed * currentScale, sofc ? -1 : 1);
+  // Air electrode electrons: SOFC they move down (towards electrolyte, consumed);
+  // SOEC up (released at electrolyte, conducted away).
+  flows.electronsAir.update(dt, speed * currentScale, sofc ? -1 : 1);
+
+  // --- Oxide ions through electrolyte ---
+  // SOFC: air -> fuel (top to bottom, direction -1 in our 0..1 bottom-to-top path)
+  // SOEC: fuel -> air (bottom to top, direction +1)
+  flows.oxideIons.update(dt, speed * currentScale, sofc ? -1 : 1);
+
+  // --- Gas channel flows (always same physical direction: fuel in one side, out other) ---
+  flows.h2Channel.update(dt, speed, 1);
+  flows.h2oChannel.update(dt, speed, 1);
+  flows.o2Channel.update(dt, speed, 1);
+
+  // --- Gas diffusion in electrodes ---
+  // SOFC: H2 diffuses up towards electrolyte (consumed), O2 diffuses down towards electrolyte
+  // SOEC: H2O diffuses up (consumed), H2 produced diffuses down; O2 produced diffuses up
+  flows.h2Diffuse.update(dt, speed * currentScale, sofc ? 1 : -1);
+  flows.o2Diffuse.update(dt, speed * currentScale, sofc ? -1 : 1);
+
+  // --- TPB strip pulsing ---
+  const pulse = 0.08 + 0.06 * Math.sin(elapsed * 4) * currentScale;
+  tpbFuel.material.opacity = state.glow ? pulse : 0.03;
+  tpbAir.material.opacity  = state.glow ? pulse : 0.03;
+
+  // --- Power unit pulse ---
+  powerUnit.material.emissiveIntensity = 0.2 + 0.15 * Math.sin(elapsed * 3) * currentScale;
+
+  // --- Electrolyte emissive pulse (ion conduction glow) ---
+  layerMeshes['electrolyte'].material.emissiveIntensity =
+    0.04 + 0.03 * Math.sin(elapsed * 2.5) * currentScale;
+
+  // --- Under-glow light flicker ---
+  underGlow.intensity = 25 + 8 * Math.sin(elapsed * 1.7);
+
+  updateFlashes(dt);
+  updateExplode();
+  controls.update();
+  composer.render();
+  labelRenderer.render(scene, camera);
+}
+
+// ============================================================
+//  RESIZE
+// ============================================================
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
+  labelRenderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ============================================================
+//  GO
+// ============================================================
+setMode(MODE.SOFC);
+animate();
+
+// Expose for debugging
+window.__soc = { scene, camera, state, setMode };
+</script>
+</body>
+</html>
