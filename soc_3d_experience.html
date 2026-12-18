@@ -235,6 +235,120 @@
     position: fixed; inset: 0; z-index: 2; pointer-events: none;
     background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.5) 100%);
   }
+
+  button { font: inherit; }
+  .mode-ocv { color: var(--cyan); text-shadow: 0 0 8px rgba(0,229,255,0.5); }
+  .mode-btn.active-ocv {
+    background: rgba(0,229,255,0.12); border-color: var(--cyan); color: var(--cyan);
+    text-shadow: 0 0 8px rgba(0,229,255,0.5);
+  }
+  #layer-info { bottom: 292px; }
+  body.focused #title-block, body.focused #controls, body.focused #legend,
+  body.focused #layer-info, body.focused #hint { display: none; }
+
+  #focus-bar {
+    top: 20px; left: 24px; right: 420px; display: none;
+    align-items: center; gap: 16px; padding: 12px 16px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    backdrop-filter: blur(8px);
+  }
+  body.focused #focus-bar { display: flex; }
+  #back-button {
+    flex-shrink: 0; padding: 9px 12px; color: var(--cyan); cursor: pointer;
+    background: rgba(0,229,255,0.07); border: 1px solid var(--border); border-radius: 5px;
+    font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+  }
+  #back-button:hover { background: rgba(0,229,255,0.16); }
+  #focus-title { color: #e6faff; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; }
+  #focus-subtitle { color: #78909c; font-size: 10px; letter-spacing: 1px; margin-top: 4px; }
+  #focus-equation {
+    margin-left: auto; color: var(--cyan); font-family: monospace; font-size: 15px;
+    text-align: right; text-shadow: 0 0 10px rgba(0,229,255,0.45);
+  }
+
+  #science-panel {
+    top: 20px; right: 24px; bottom: 20px; width: 370px; padding: 16px;
+    display: none; flex-direction: column; overflow: hidden;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    backdrop-filter: blur(10px);
+  }
+  body.focused #science-panel { display: flex; }
+  .science-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+  .science-head h2 { color: var(--cyan); font-size: 15px; letter-spacing: 2px; text-transform: uppercase; }
+  #science-material { color: var(--amber); font-size: 10px; letter-spacing: 1px; margin-top: 5px; }
+  #science-mode { color: #b0bec5; font-size: 10px; letter-spacing: 1px; text-align: right; }
+  .tabs { display: flex; gap: 4px; margin: 16px 0 12px; border-bottom: 1px solid var(--border); }
+  .tab-btn {
+    flex: 1; padding: 9px 4px; color: #78909c; cursor: pointer; background: transparent;
+    border: 0; border-bottom: 2px solid transparent; font-size: 10px; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .tab-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+  .tab-page { display: none; min-height: 0; overflow-y: auto; padding-right: 4px; }
+  .tab-page.active { display: block; }
+  .tab-page p { color: #b0bec5; font-size: 12px; line-height: 1.6; margin: 10px 0; }
+  .live-reaction {
+    padding: 12px; color: var(--cyan); background: rgba(0,229,255,0.06);
+    border-left: 2px solid var(--cyan); font: 15px/1.5 monospace;
+  }
+  .reaction-steps { padding-left: 20px; color: #b0bec5; font-size: 12px; line-height: 1.55; }
+  .reaction-steps li { margin: 9px 0; padding-left: 4px; }
+  .reaction-steps li::marker { color: var(--cyan); font-family: monospace; }
+  .micro-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .micro-legend div { padding: 8px; color: #90a4ae; background: rgba(255,255,255,0.03); font-size: 10px; line-height: 1.4; }
+  .micro-legend b { display: block; color: #cfd8dc; margin-bottom: 3px; }
+  #reaction-count { color: var(--cyan); font-family: monospace; }
+
+  .state-card {
+    width: 100%; margin-bottom: 9px; padding: 12px; text-align: left; cursor: pointer;
+    color: #b0bec5; background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;
+  }
+  .state-card:hover { border-color: var(--cyan); }
+  .state-card.active { border-color: var(--cyan); background: rgba(0,229,255,0.07); }
+  .state-card strong { display: block; color: #e6faff; font-size: 12px; letter-spacing: 1px; margin-bottom: 5px; }
+  .state-card span { font-size: 11px; line-height: 1.45; }
+  .equation-card { margin-bottom: 10px; padding: 11px; background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; }
+  .equation-card h3 { color: #cfd8dc; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .equation { color: var(--cyan); font: 13px/1.7 'Cascadia Code', 'Fira Code', monospace; overflow-wrap: anywhere; }
+  .equation-live { color: var(--amber); font: 11px/1.5 monospace; margin-top: 7px; }
+  .equation-note { color: #78909c; font-size: 10px; line-height: 1.5; margin-top: 6px; }
+
+  #potential-panel {
+    left: 24px; bottom: 20px; width: 570px; max-width: calc(100vw - 48px); padding: 13px 15px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    backdrop-filter: blur(8px);
+  }
+  .potential-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .potential-head h2 { color: var(--cyan); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+  .potential-head span { color: #546e7a; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+  .metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; }
+  .metric-row div { padding: 6px 8px; background: rgba(255,255,255,0.025); }
+  .metric-row span { display: block; color: #78909c; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+  .metric-row strong { display: block; color: #e6faff; font: 15px monospace; margin-top: 3px; }
+  #potential-chart { width: 100%; height: 128px; display: block; cursor: crosshair; touch-action: none; }
+  #probe-slider { margin: 2px 0 6px; }
+  #probe-readout { color: #90a4ae; font: 10px monospace; min-height: 14px; }
+  .loss-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .loss-chips span { padding: 4px 6px; color: #b0bec5; background: rgba(255,255,255,0.035); font: 9px monospace; }
+  .chart-grid { stroke: rgba(0,229,255,0.09); stroke-width: 1; }
+  .chart-band-label { fill: #78909c; font: 9px monospace; letter-spacing: 1px; }
+  .chart-axis-label { fill: #546e7a; font: 9px monospace; }
+
+  @media (max-width: 1100px) {
+    #potential-panel { width: 480px; }
+    #science-panel { width: 330px; }
+    #focus-bar { right: 380px; }
+    #focus-equation { display: none; }
+  }
+  @media (max-width: 760px) {
+    #controls { width: 240px; }
+    #potential-panel { right: 12px; left: 12px; bottom: 12px; width: auto; max-width: none; }
+    #legend, #layer-info { display: none; }
+    #science-panel { top: auto; right: 12px; bottom: 250px; left: 12px; width: auto; height: 42vh; }
+    #focus-bar { right: 12px; left: 12px; }
+    body.focused #potential-panel { display: none; }
+  }
 </style>
 
 <script type="importmap">
@@ -265,6 +379,15 @@
   <div class="mode-readout">MODE: <span id="mode-label" class="mode-sofc">SOFC &mdash; Power Generation</span></div>
 </div>
 
+<div id="focus-bar" class="hud">
+  <button id="back-button" type="button">&#8592; Cell overview</button>
+  <div>
+    <div id="focus-title">Porous microscope</div>
+    <div id="focus-subtitle">Drag to orbit &bull; Scroll to zoom &bull; Esc to exit</div>
+  </div>
+  <div id="focus-equation"></div>
+</div>
+
 <!-- HUD: Controls -->
 <div id="controls" class="hud">
   <h2>Mission Controls</h2>
@@ -274,6 +397,11 @@
     <div class="mode-toggle">
       <div class="mode-btn active-sofc" id="btn-sofc">SOFC</div>
       <div class="mode-btn" id="btn-soec">SOEC</div>
+      <div class="mode-btn" id="btn-ocv">OCV</div>
+    </div>
+    <div class="mode-toggle" style="margin-top:8px">
+      <div class="mode-btn" id="btn-fuel-micro">Fuel pores</div>
+      <div class="mode-btn" id="btn-air-micro">Air pores</div>
     </div>
   </div>
 
@@ -289,7 +417,12 @@
 
   <div class="control-row">
     <label>Current Density <span class="val" id="current-val">5000 A/m&sup2;</span></label>
-    <input type="range" id="current-slider" min="500" max="15000" value="5000" step="100">
+    <input type="range" id="current-slider" min="0" max="15000" value="5000" step="100">
+  </div>
+
+  <div class="control-row">
+    <label>Temperature <span class="val" id="temp-val">858 &deg;C</span></label>
+    <input type="range" id="temp-slider" min="700" max="1000" value="858" step="5">
   </div>
 
   <div class="toggle-row on" id="toggle-labels">
@@ -311,6 +444,65 @@
   </div>
 </div>
 
+<aside id="science-panel" class="hud">
+  <div class="science-head">
+    <div>
+      <h2 id="science-title">Electrode</h2>
+      <div id="science-material"></div>
+    </div>
+    <div id="science-mode"></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" type="button" data-tab="reaction" role="tab">Reaction</button>
+    <button class="tab-btn" type="button" data-tab="states" role="tab">States</button>
+    <button class="tab-btn" type="button" data-tab="equations" role="tab">Equations</button>
+  </div>
+  <div class="tab-page active" id="tab-reaction" role="tabpanel">
+    <div class="live-reaction" id="micro-reaction"></div>
+    <p id="micro-description"></p>
+    <ol class="reaction-steps" id="reaction-steps"></ol>
+    <p>Observed TPB events: <span id="reaction-count">0</span></p>
+    <div class="control-row">
+      <label>Microscope Speed <span class="val" id="micro-speed-val">1.0&times;</span></label>
+      <input type="range" id="micro-speed-slider" min="10" max="250" value="100">
+    </div>
+    <div class="micro-legend">
+      <div><b>Cyan sprites</b>Electrons, e&#8315;</div>
+      <div><b>Orange sprites</b>Oxide ions, O&#178;&#8315;</div>
+      <div><b>Metal grains</b>Electronic conductor</div>
+      <div><b>Amber grains</b>Ionic conductor</div>
+      <div><b>Glowing rings</b>Triple-phase boundaries</div>
+      <div><b>Molecules</b>Gas moving through pores</div>
+    </div>
+  </div>
+  <div class="tab-page" id="tab-states" role="tabpanel">
+    <button class="state-card" type="button" data-mode="sofc">
+      <strong>SOFC &mdash; power generation</strong>
+      <span>Fuel and oxygen react spontaneously. The cell delivers current and terminal voltage falls below the Nernst potential.</span>
+    </button>
+    <button class="state-card" type="button" data-mode="soec">
+      <strong>SOEC &mdash; electrolysis</strong>
+      <span>External power drives the reverse reactions. Terminal voltage rises above the Nernst potential.</span>
+    </button>
+    <button class="state-card" type="button" data-mode="ocv">
+      <strong>OCV &mdash; open circuit</strong>
+      <span>No net current. Forward and reverse rates balance and loss overpotentials collapse to zero.</span>
+    </button>
+    <div class="control-row">
+      <label>Current Density <span class="val" id="science-current-val">5000 A/m&sup2;</span></label>
+      <input type="range" id="science-current-slider" min="0" max="15000" value="5000" step="100">
+    </div>
+    <div class="control-row">
+      <label>Temperature <span class="val" id="science-temp-val">858 &deg;C</span></label>
+      <input type="range" id="science-temp-slider" min="700" max="1000" value="858" step="5">
+    </div>
+  </div>
+  <div class="tab-page" id="tab-equations" role="tabpanel">
+    <p>Teaching-model equations with live values from the current operating point. Gas compositions are fixed at 50% H&#8322;, 50% H&#8322;O and 21% O&#8322; for this visualization.</p>
+    <div id="equation-list"></div>
+  </div>
+</aside>
+
 <!-- HUD: Layer info (shown on click) -->
 <div id="layer-info" class="hud">
   <h3 id="info-name">Layer</h3>
@@ -319,6 +511,29 @@
   <div class="reaction" id="info-reaction" style="display:none"></div>
   <div class="close-hint">Click empty space to dismiss</div>
 </div>
+
+<section id="potential-panel" class="hud">
+  <div class="potential-head">
+    <h2>Overpotential through the cell</h2>
+    <span>Illustrative teaching model &bull; not to scale</span>
+  </div>
+  <div class="metric-row">
+    <div><span>Nernst potential</span><strong id="metric-nernst">&#8212;</strong></div>
+    <div><span>Terminal voltage</span><strong id="metric-voltage">&#8212;</strong></div>
+    <div><span>Total loss</span><strong id="metric-loss">&#8212;</strong></div>
+  </div>
+  <svg id="potential-chart" viewBox="0 0 520 130" preserveAspectRatio="none" aria-label="Cumulative voltage loss across the cell">
+    <g id="chart-bands"></g>
+    <g id="chart-axis"></g>
+    <path id="chart-area" fill="rgba(0,229,255,0.08)" stroke="none"></path>
+    <path id="chart-line" fill="none" stroke="#00e5ff" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+    <line id="probe-line" x1="0" x2="0" y1="10" y2="106" stroke="#ffb300" stroke-width="1" stroke-dasharray="3 3"></line>
+    <circle id="probe-dot" cx="0" cy="0" r="4" fill="#ffb300"></circle>
+  </svg>
+  <input type="range" id="probe-slider" min="0" max="1000" value="500" aria-label="Position probe through the cell">
+  <div id="probe-readout"></div>
+  <div class="loss-chips" id="loss-chips"></div>
+</section>
 
 <!-- HUD: Legend -->
 <div id="legend" class="hud">
@@ -330,7 +545,7 @@
   <div class="legend-item"><div class="legend-dot dot-h2o"></div><span>H&#8322;O &mdash; Steam</span></div>
 </div>
 
-<div id="hint" class="hud">Drag to orbit &nbsp;&bull;&nbsp; Scroll to dive into the cell &nbsp;&bull;&nbsp; Click a layer to inspect</div>
+<div id="hint" class="hud">Drag to orbit &nbsp;&bull;&nbsp; Scroll to zoom &nbsp;&bull;&nbsp; Click an electrode to enter the porous microscope &nbsp;&bull;&nbsp; Drag the profile probe</div>
 
 <div id="reaction-flash"></div>
 
@@ -368,12 +583,18 @@ const loadInterval = setInterval(() => {
 // ============================================================
 //  CONSTANTS & STATE
 // ============================================================
-const MODE = { SOFC: 'sofc', SOEC: 'soec' };
+const MODE = { SOFC: 'sofc', SOEC: 'soec', OCV: 'ocv' };
 const state = {
   mode: MODE.SOFC,
+  lastPoweredMode: MODE.SOFC,
   speed: 1.0,
+  microSpeed: 1.0,
   explode: 0.0,
-  currentDensity: 5000,   // A/m^2
+  currentDensity: 5000,
+  lastCurrent: 5000,
+  temperatureC: 858,
+  probe: 0.5,
+  focus: null,
   showLabels: true,
   showCircuit: true,
   glow: true,
@@ -889,6 +1110,11 @@ function spawnFlash(y, colorHex, text) {
 
 let flashTimer = 0;
 function updateFlashes(dt) {
+  if (state.focus || state.mode === MODE.OCV) {
+    for (const flash of flashes) flash.div.remove();
+    flashes.length = 0;
+    return;
+  }
   flashTimer -= dt;
   if (flashTimer <= 0) {
     flashTimer = 0.4 + Math.random() * 0.8;
@@ -932,49 +1158,76 @@ function updateFlashes(dt) {
 const modeLabel = document.getElementById('mode-label');
 const btnSOFC = document.getElementById('btn-sofc');
 const btnSOEC = document.getElementById('btn-soec');
+const btnOCV = document.getElementById('btn-ocv');
 
 function setMode(mode) {
+  if (mode === MODE.OCV) {
+    if (state.currentDensity > 0) state.lastCurrent = state.currentDensity;
+    state.currentDensity = 0;
+  } else {
+    if (state.currentDensity === 0) state.currentDensity = state.lastCurrent || 5000;
+    state.lastPoweredMode = mode;
+    state.lastCurrent = state.currentDensity;
+  }
   state.mode = mode;
+  for (const button of [btnSOFC, btnSOEC, btnOCV]) button.className = 'mode-btn';
   if (mode === MODE.SOFC) {
     modeLabel.textContent = 'SOFC \u2014 Power Generation';
     modeLabel.className = 'mode-sofc';
-    btnSOFC.className = 'mode-btn active-sofc';
-    btnSOEC.className = 'mode-btn';
+    btnSOFC.classList.add('active-sofc');
     unitLabel.element.textContent = 'LOAD';
     unitLabel.element.style.color = '#ffb300';
     powerUnit.material.emissive.setHex(0xffb300);
     powerUnitEdges.material.color.setHex(0xffb300);
-    // H2 consumed, H2O produced at fuel side; O2 consumed at air side
     flows.h2Channel.mat.opacity = 0.95;
     flows.h2oChannel.mat.opacity = 0.35;
     flows.o2Channel.mat.opacity = 0.95;
-  } else {
+  } else if (mode === MODE.SOEC) {
     modeLabel.textContent = 'SOEC \u2014 Electrolysis (H\u2082 production)';
     modeLabel.className = 'mode-soec';
-    btnSOFC.className = 'mode-btn';
-    btnSOEC.className = 'mode-btn active-soec';
+    btnSOEC.classList.add('active-soec');
     unitLabel.element.textContent = 'POWER';
     unitLabel.element.style.color = '#00e676';
     powerUnit.material.emissive.setHex(0x00e676);
     powerUnitEdges.material.color.setHex(0x00e676);
-    // Steam fed, H2 produced; O2 produced at air side
     flows.h2Channel.mat.opacity = 0.35;
     flows.h2oChannel.mat.opacity = 0.95;
     flows.o2Channel.mat.opacity = 0.5;
+  } else {
+    modeLabel.textContent = 'OCV \u2014 Open Circuit';
+    modeLabel.className = 'mode-ocv';
+    btnOCV.classList.add('active-ocv');
+    unitLabel.element.textContent = 'OCV';
+    unitLabel.element.style.color = '#00e5ff';
+    powerUnit.material.emissive.setHex(0x00e5ff);
+    powerUnitEdges.material.color.setHex(0x00e5ff);
+    flows.h2Channel.mat.opacity = 0.7;
+    flows.h2oChannel.mat.opacity = 0.7;
+    flows.o2Channel.mat.opacity = 0.7;
   }
-  // Refresh reaction text if a layer info panel is open
+  const netReaction = mode !== MODE.OCV;
+  for (const key of ['electronsCircuit', 'electronsFuel', 'electronsAir', 'oxideIons', 'h2Diffuse', 'o2Diffuse']) {
+    flows[key].mat.opacity = netReaction ? 0.95 : 0.08;
+  }
   const rxn = document.getElementById('info-reaction');
   if (infoPanel.classList.contains('visible') && rxn.style.display !== 'none') {
     const name = document.getElementById('info-name').textContent;
     const layer = LAYERS.find(l => l.name === name);
     if (layer && layer.reaction) {
-      rxn.textContent = mode === MODE.SOFC ? layer.reaction.sofc : layer.reaction.soec;
+      rxn.textContent = mode === MODE.OCV ? 'No net reaction \u2014 dynamic equilibrium' : mode === MODE.SOFC ? layer.reaction.sofc : layer.reaction.soec;
     }
   }
+  syncOperatingControls();
+  if (state.focus) buildMicro(state.focus);
+  updateScienceUI();
+  updatePotentialPanel();
 }
 
 btnSOFC.addEventListener('click', () => setMode(MODE.SOFC));
 btnSOEC.addEventListener('click', () => setMode(MODE.SOEC));
+btnOCV.addEventListener('click', () => setMode(MODE.OCV));
+document.getElementById('btn-fuel-micro').addEventListener('click', () => enterFocus('fuel_electrode'));
+document.getElementById('btn-air-micro').addEventListener('click', () => enterFocus('air_electrode'));
 
 // ============================================================
 //  UI BINDINGS
@@ -987,9 +1240,45 @@ document.getElementById('explode-slider').addEventListener('input', (e) => {
   state.explode = e.target.value / 100;
   document.getElementById('explode-val').textContent = e.target.value + '%';
 });
-document.getElementById('current-slider').addEventListener('input', (e) => {
-  state.currentDensity = +e.target.value;
-  document.getElementById('current-val').textContent = state.currentDensity.toLocaleString() + ' A/m\u00b2';
+function syncOperatingControls() {
+  for (const id of ['current-slider', 'science-current-slider']) document.getElementById(id).value = state.currentDensity;
+  for (const id of ['temp-slider', 'science-temp-slider']) document.getElementById(id).value = state.temperatureC;
+  for (const id of ['current-val', 'science-current-val']) document.getElementById(id).textContent = state.currentDensity.toLocaleString() + ' A/m\u00b2';
+  for (const id of ['temp-val', 'science-temp-val']) document.getElementById(id).textContent = state.temperatureC + '\u00b0C';
+}
+
+function handleCurrentInput(value) {
+  const next = Number(value);
+  if (next > 0 && state.mode === MODE.OCV) {
+    state.currentDensity = next;
+    setMode(state.lastPoweredMode);
+    return;
+  }
+  state.currentDensity = next;
+  if (next > 0) state.lastCurrent = next;
+  syncOperatingControls();
+  updateScienceUI();
+  updatePotentialPanel();
+}
+
+function handleTemperatureInput(value) {
+  state.temperatureC = Number(value);
+  syncOperatingControls();
+  updateScienceUI();
+  updatePotentialPanel();
+}
+
+document.getElementById('current-slider').addEventListener('input', (e) => handleCurrentInput(e.target.value));
+document.getElementById('science-current-slider').addEventListener('input', (e) => handleCurrentInput(e.target.value));
+document.getElementById('temp-slider').addEventListener('input', (e) => handleTemperatureInput(e.target.value));
+document.getElementById('science-temp-slider').addEventListener('input', (e) => handleTemperatureInput(e.target.value));
+document.getElementById('micro-speed-slider').addEventListener('input', (e) => {
+  state.microSpeed = Number(e.target.value) / 100;
+  document.getElementById('micro-speed-val').textContent = state.microSpeed.toFixed(1) + '\u00d7';
+});
+document.getElementById('probe-slider').addEventListener('input', (e) => {
+  state.probe = Number(e.target.value) / 1000;
+  updatePotentialPanel();
 });
 
 function bindToggle(id, key, onChange) {
@@ -1026,20 +1315,30 @@ const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 const infoPanel = document.getElementById('layer-info');
 
+let pointerStart = { x: 0, y: 0 };
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  pointerStart = { x: e.clientX, y: e.clientY };
+});
+
 renderer.domElement.addEventListener('click', (e) => {
+  if (state.focus || Math.hypot(e.clientX - pointerStart.x, e.clientY - pointerStart.y) > 5) return;
   mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
   mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(mouse, camera);
   const hits = raycaster.intersectObjects(Object.values(layerMeshes));
   if (hits.length > 0) {
     const info = hits[0].object.userData.info;
+    if (info.id === 'fuel_electrode' || info.id === 'air_electrode') {
+      enterFocus(info.id);
+      return;
+    }
     document.getElementById('info-name').textContent = info.name;
     document.getElementById('info-material').textContent = info.material;
     document.getElementById('info-desc').textContent = info.desc;
     const rxn = document.getElementById('info-reaction');
     if (info.reaction) {
       rxn.style.display = 'block';
-      rxn.textContent = state.mode === MODE.SOFC ? info.reaction.sofc : info.reaction.soec;
+      rxn.textContent = state.mode === MODE.OCV ? 'No net reaction \u2014 dynamic equilibrium' : state.mode === MODE.SOFC ? info.reaction.sofc : info.reaction.soec;
     } else {
       rxn.style.display = 'none';
     }
@@ -1048,6 +1347,247 @@ renderer.domElement.addEventListener('click', (e) => {
     infoPanel.classList.remove('visible');
   }
 });
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (state.focus || e.buttons) return;
+  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(Object.values(layerMeshes));
+  renderer.domElement.style.cursor = hits.length ? (hits[0].object.userData.info.id.includes('electrode') ? 'zoom-in' : 'pointer') : 'grab';
+});
+
+const GAS_R = 8.314462618;
+const FARADAY = 96485.33212;
+const CHART = { left: 46, right: 506, top: 12, bottom: 104 };
+let reactionCount = 0;
+
+function clamp01(value) {
+  return Math.max(0, Math.min(1, value));
+}
+
+function smoothstep(edge0, edge1, value) {
+  const x = clamp01((value - edge0) / (edge1 - edge0));
+  return x * x * (3 - 2 * x);
+}
+
+function calculatePotential() {
+  const T = state.temperatureC + 273.15;
+  const Tref = 1131.15;
+  const n = 2;
+  const j = Math.abs(state.currentDensity);
+  const nernst = 1.0 + GAS_R * T / (n * FARADAY) * Math.log(0.5 * Math.sqrt(0.21) / 0.5);
+  const j0Fuel = 10000 * Math.exp(-100000 / GAS_R * (1 / T - 1 / Tref));
+  const j0Air = 5000 * Math.exp(-120000 / GAS_R * (1 / T - 1 / Tref));
+  const etaFuel = 2 * GAS_R * T / (n * FARADAY) * Math.asinh(j / (2 * j0Fuel));
+  const etaAir = 2 * GAS_R * T / (n * FARADAY) * Math.asinh(j / (2 * j0Air));
+  const asr = 2e-5 * Math.exp(80000 / GAS_R * (1 / T - 1 / Tref));
+  const etaOhm = j * asr;
+  const etaConc = -(GAS_R * T / (n * FARADAY)) * Math.log(Math.max(0.05, 1 - j / 20000));
+  const total = etaFuel + etaAir + etaOhm + etaConc;
+  const voltage = state.mode === MODE.SOEC ? nernst + total : state.mode === MODE.SOFC ? Math.max(0, nernst - total) : nernst;
+  return { T, j, nernst, etaFuel, etaAir, etaOhm, etaConc, total, voltage, j0Fuel, j0Air, asr };
+}
+
+function profileLoss(x, model) {
+  const fuel = smoothstep(0.08, 0.30, x);
+  const electrolyte = clamp01((x - 0.30) / 0.18);
+  const air = smoothstep(0.48, 0.70, x);
+  return model.etaFuel * fuel + model.etaOhm * electrolyte + model.etaAir * air + model.etaConc * (fuel + air) / 2;
+}
+
+function layerAtProfile(x) {
+  if (x < 0.08) return 'Fuel channel';
+  if (x < 0.30) return 'Fuel electrode';
+  if (x < 0.48) return 'Electrolyte';
+  if (x < 0.70) return 'Air electrode';
+  return 'Air channel';
+}
+
+function chartPoint(x, loss, maxLoss) {
+  return {
+    x: CHART.left + x * (CHART.right - CHART.left),
+    y: CHART.bottom - (maxLoss > 0 ? loss / maxLoss : 0) * (CHART.bottom - CHART.top),
+  };
+}
+
+function updatePotentialPanel() {
+  const model = calculatePotential();
+  const maxLoss = Math.max(0.1, model.total * 1.15);
+  document.getElementById('metric-nernst').textContent = model.nernst.toFixed(3) + ' V';
+  document.getElementById('metric-voltage').textContent = model.voltage.toFixed(3) + ' V';
+  document.getElementById('metric-loss').textContent = (model.total * 1000).toFixed(0) + ' mV';
+  const bands = [
+    [0, 0.08, 'rgba(130,177,255,0.05)', 'FUEL GAS'],
+    [0.08, 0.30, 'rgba(0,230,118,0.07)', 'FUEL'],
+    [0.30, 0.48, 'rgba(255,179,0,0.08)', 'ELEC.'],
+    [0.48, 0.70, 'rgba(255,82,82,0.06)', 'AIR'],
+    [0.70, 1, 'rgba(0,229,255,0.04)', 'AIR GAS'],
+  ];
+  document.getElementById('chart-bands').innerHTML = bands.map(([x0, x1, color, label]) => {
+    const left = CHART.left + x0 * (CHART.right - CHART.left);
+    const width = (x1 - x0) * (CHART.right - CHART.left);
+    return `<rect x="${left}" y="10" width="${width}" height="96" fill="${color}"></rect><text x="${left + width / 2}" y="122" text-anchor="middle" class="chart-band-label">${label}</text>`;
+  }).join('');
+  document.getElementById('chart-axis').innerHTML = [0, 0.5, 1].map(fraction => {
+    const y = CHART.bottom - fraction * (CHART.bottom - CHART.top);
+    return `<line x1="${CHART.left}" x2="${CHART.right}" y1="${y}" y2="${y}" class="chart-grid"></line><text x="2" y="${y + 3}" class="chart-axis-label">${(maxLoss * fraction).toFixed(2)}</text>`;
+  }).join('') + `<text x="2" y="10" class="chart-axis-label">V</text>`;
+  const points = [];
+  for (let i = 0; i <= 80; i++) {
+    const x = i / 80;
+    points.push(chartPoint(x, profileLoss(x, model), maxLoss));
+  }
+  const line = points.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(' ');
+  document.getElementById('chart-line').setAttribute('d', line);
+  document.getElementById('chart-area').setAttribute('d', `${line} L${CHART.right},${CHART.bottom} L${CHART.left},${CHART.bottom} Z`);
+  const probeLoss = profileLoss(state.probe, model);
+  const probe = chartPoint(state.probe, probeLoss, maxLoss);
+  const probeLine = document.getElementById('probe-line');
+  probeLine.setAttribute('x1', probe.x);
+  probeLine.setAttribute('x2', probe.x);
+  const probeDot = document.getElementById('probe-dot');
+  probeDot.setAttribute('cx', probe.x);
+  probeDot.setAttribute('cy', probe.y);
+  document.getElementById('probe-slider').value = Math.round(state.probe * 1000);
+  document.getElementById('probe-readout').textContent = `${layerAtProfile(state.probe)} • ${(state.probe * 100).toFixed(0)}% through cell • cumulative loss ${(probeLoss * 1000).toFixed(1)} mV`;
+  document.getElementById('loss-chips').innerHTML = [
+    ['Fuel activation', model.etaFuel],
+    ['Ohmic', model.etaOhm],
+    ['Air activation', model.etaAir],
+    ['Concentration', model.etaConc],
+  ].map(([label, value]) => `<span>${label} ${(value * 1000).toFixed(1)} mV</span>`).join('');
+  updateEquationLiveValues(model);
+}
+
+const potentialChart = document.getElementById('potential-chart');
+potentialChart.addEventListener('pointermove', (event) => {
+  const rect = potentialChart.getBoundingClientRect();
+  const svgX = (event.clientX - rect.left) / rect.width * 520;
+  state.probe = clamp01((svgX - CHART.left) / (CHART.right - CHART.left));
+  updatePotentialPanel();
+});
+
+function reactionText(layerId, mode, integer = false) {
+  if (mode === MODE.OCV) return 'No net reaction • forward rate = reverse rate';
+  if (layerId === 'air_electrode') {
+    if (mode === MODE.SOFC) return integer ? 'O\u2082 + 4e\u207b \u2192 2O\u00b2\u207b' : '\u00bdO\u2082 + 2e\u207b \u2192 O\u00b2\u207b  (reduction)';
+    return integer ? '2O\u00b2\u207b \u2192 O\u2082 + 4e\u207b' : 'O\u00b2\u207b \u2192 \u00bdO\u2082 + 2e\u207b  (oxidation)';
+  }
+  if (mode === MODE.SOFC) return 'H\u2082 + O\u00b2\u207b \u2192 H\u2082O + 2e\u207b  (oxidation)';
+  return 'H\u2082O + 2e\u207b \u2192 H\u2082 + O\u00b2\u207b  (reduction)';
+}
+
+function reactionSteps(layerId, mode) {
+  if (mode === MODE.OCV) return [
+    'No net current flows through the external circuit.',
+    'Forward and reverse electrochemical rates balance at every reaction site.',
+    'Activation, ohmic and concentration losses are zero; the Nernst potential remains.',
+  ];
+  if (layerId === 'air_electrode' && mode === MODE.SOFC) return [
+    'O\u2082 diffuses through open pores toward the electrolyte.',
+    'Four electrons travel through the electronic conductor to a triple-phase boundary (TPB).',
+    'O\u2082 + 4e\u207b \u2192 2O\u00b2\u207b. The new oxide ions enter the ionic conductor and electrolyte.',
+  ];
+  if (layerId === 'air_electrode') return [
+    'Two O\u00b2\u207b ions arrive through the electrolyte at a TPB.',
+    '2O\u00b2\u207b \u2192 O\u2082 + 4e\u207b. Oxygen gas and electrons are released.',
+    'O\u2082 diffuses out through the pores while electrons leave through the electronic conductor.',
+  ];
+  if (mode === MODE.SOFC) return [
+    'H\u2082 diffuses through pores while O\u00b2\u207b arrives through the electrolyte.',
+    'H\u2082 + O\u00b2\u207b \u2192 H\u2082O + 2e\u207b at Ni/YSZ/gas triple-phase boundaries.',
+    'H\u2082O diffuses out and electrons travel through Ni to the current collector.',
+  ];
+  return [
+    'H\u2082O diffuses to a TPB and electrons arrive through the Ni network.',
+    'H\u2082O + 2e\u207b \u2192 H\u2082 + O\u00b2\u207b.',
+    'H\u2082 diffuses out through the pores and O\u00b2\u207b enters the electrolyte.',
+  ];
+}
+
+function buildEquationList() {
+  document.getElementById('equation-list').innerHTML = `
+    <div class="equation-card">
+      <h3>Nernst potential</h3>
+      <div class="equation">E = E\u00b0 + RT/(2F) ln[(p<sub>H\u2082</sub>/p\u00b0)(p<sub>O\u2082</sub>/p\u00b0)<sup>1/2</sup>/(p<sub>H\u2082O</sub>/p\u00b0)]</div>
+      <div class="equation-live" id="live-nernst"></div>
+      <div class="equation-note">E\u00b0 is represented by 1.000 V in this illustrative model; p\u00b0 = 1 bar and the gas-ratio term supplies the composition dependence.</div>
+    </div>
+    <div class="equation-card">
+      <h3>Butler\u2013Volmer kinetics</h3>
+      <div class="equation">j = j\u2080 [exp(\u03b1nF\u03b7/RT) \u2212 exp(\u2212\u03b2nF\u03b7/RT)]</div>
+      <div class="equation-live">\u03b1 + \u03b2 = 1 • n = 2</div>
+      <div class="equation-note">The overpotential \u03b7 drives the net Faradaic current density j.</div>
+    </div>
+    <div class="equation-card">
+      <h3>Activation loss • symmetric case</h3>
+      <div class="equation">\u03b7<sub>act</sub> = (2RT/nF) asinh(j / 2j\u2080)</div>
+      <div class="equation-live" id="live-activation"></div>
+      <div class="equation-note">Valid for \u03b1 = \u03b2 = 0.5. Exchange currents follow Arrhenius temperature dependence.</div>
+    </div>
+    <div class="equation-card">
+      <h3>Ohmic loss</h3>
+      <div class="equation">\u03b7<sub>ohm</sub> = j·ASR = j \u03a3(\u03b4<sub>k</sub>/\u03c3<sub>k</sub>)</div>
+      <div class="equation-live" id="live-ohmic"></div>
+    </div>
+    <div class="equation-card">
+      <h3>Concentration loss</h3>
+      <div class="equation">\u03b7<sub>conc</sub> = \u2212(RT/nF) ln(1 \u2212 j/j<sub>lim</sub>)</div>
+      <div class="equation-live" id="live-concentration"></div>
+      <div class="equation-note">A combined diffusion-loss approximation with j<sub>lim</sub> = 20,000 A/m\u00b2.</div>
+    </div>
+    <div class="equation-card">
+      <h3>Terminal voltage</h3>
+      <div class="equation" id="live-voltage-formula"></div>
+      <div class="equation-live" id="live-voltage"></div>
+    </div>
+    <div class="equation-card">
+      <h3>Faraday\u2019s law</h3>
+      <div class="equation">N<sub>i</sub> = \u03bd<sub>i</sub> j / (nF)</div>
+      <div class="equation-live">Links current density to species molar flux.</div>
+    </div>`;
+}
+
+function updateEquationLiveValues(model) {
+  const nernst = document.getElementById('live-nernst');
+  if (!nernst) return;
+  nernst.textContent = `E = ${model.nernst.toFixed(3)} V at ${(model.T - 273.15).toFixed(0)}\u00b0C`;
+  document.getElementById('live-activation').textContent = `Fuel ${(model.etaFuel * 1000).toFixed(1)} mV • Air ${(model.etaAir * 1000).toFixed(1)} mV`;
+  document.getElementById('live-ohmic').textContent = `ASR ${(model.asr * 1e4).toFixed(3)} \u03a9·cm\u00b2 • loss ${(model.etaOhm * 1000).toFixed(1)} mV`;
+  document.getElementById('live-concentration').textContent = `${(model.etaConc * 1000).toFixed(1)} mV at |j| = ${model.j.toLocaleString()} A/m\u00b2`;
+  document.getElementById('live-voltage-formula').textContent = state.mode === MODE.SOEC ? 'V = E + \u03b7act,f + \u03b7ohm + \u03b7act,a + \u03b7conc' : state.mode === MODE.SOFC ? 'V = E \u2212 \u03b7act,f \u2212 \u03b7ohm \u2212 \u03b7act,a \u2212 \u03b7conc' : 'V = E  (j = 0)';
+  document.getElementById('live-voltage').textContent = `V = ${model.voltage.toFixed(3)} V • total loss ${(model.total * 1000).toFixed(1)} mV`;
+}
+
+function updateScienceUI() {
+  document.querySelectorAll('.state-card').forEach(card => card.classList.toggle('active', card.dataset.mode === state.mode));
+  updateEquationLiveValues(calculatePotential());
+  if (!state.focus) return;
+  const layer = LAYERS.find(item => item.id === state.focus);
+  const modeName = state.mode === MODE.SOFC ? 'SOFC' : state.mode === MODE.SOEC ? 'SOEC' : 'OCV';
+  document.getElementById('focus-title').textContent = `${layer.name} • porous microscope`;
+  document.getElementById('focus-equation').textContent = reactionText(state.focus, state.mode, true);
+  document.getElementById('science-title').textContent = layer.name;
+  document.getElementById('science-material').textContent = layer.material;
+  document.getElementById('science-mode').textContent = `${modeName}\n${state.currentDensity.toLocaleString()} A/m\u00b2\n${state.temperatureC}\u00b0C`;
+  document.getElementById('science-mode').style.whiteSpace = 'pre-line';
+  document.getElementById('micro-reaction').textContent = reactionText(state.focus, state.mode, true);
+  document.getElementById('micro-description').textContent = layer.desc + ' Feature sizes are exaggerated so the pore-scale mechanism is visible.';
+  document.getElementById('reaction-steps').innerHTML = reactionSteps(state.focus, state.mode).map(step => `<li>${step}</li>`).join('');
+  document.getElementById('reaction-count').textContent = reactionCount;
+}
+
+document.querySelectorAll('.tab-btn').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('.tab-btn').forEach(item => item.classList.toggle('active', item === button));
+  document.querySelectorAll('.tab-page').forEach(page => page.classList.toggle('active', page.id === `tab-${button.dataset.tab}`));
+}));
+document.querySelectorAll('.state-card').forEach(card => card.addEventListener('click', () => setMode(card.dataset.mode)));
+document.getElementById('back-button').addEventListener('click', () => exitFocus());
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && state.focus) exitFocus();
+});
+buildEquationList();
 
 // ============================================================
 //  EXPLODE VIEW
@@ -1071,6 +1611,363 @@ function labelY(id) {
   return layerLabels[id].userData.baseY;
 }
 
+const microGroup = new THREE.Group();
+microGroup.visible = false;
+scene.add(microGroup);
+const texMicroFlash = makeGlowTexture('rgba(255,255,255,1)', 'rgba(0,230,118,0.85)');
+let microConfig = null;
+let microEvents = [];
+let microSites = [];
+let microRings = [];
+let microSeed = 1;
+let savedView = null;
+let cameraTween = null;
+
+function microRandom() {
+  microSeed = (microSeed * 1664525 + 1013904223) >>> 0;
+  return microSeed / 4294967296;
+}
+
+function disposeMicroObject(object) {
+  object.traverse(child => {
+    if (child.isCSS2DObject && child.element) child.element.remove();
+    if (child.geometry) child.geometry.dispose();
+    if (child.material) {
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      for (const material of materials) material.dispose();
+    }
+  });
+}
+
+function clearMicro() {
+  for (const child of [...microGroup.children]) {
+    microGroup.remove(child);
+    disposeMicroObject(child);
+  }
+  microEvents = [];
+  microSites = [];
+  microRings = [];
+}
+
+function makeMicroSprite(texture, color, size) {
+  const material = new THREE.SpriteMaterial({
+    map: texture, color, transparent: true, opacity: 1,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const sprite = new THREE.Sprite(material);
+  sprite.scale.set(size, size, 1);
+  return sprite;
+}
+
+function makeMolecule(type) {
+  const group = new THREE.Group();
+  const specs = {
+    O2: { color: 0xff5252, radius: 0.17, offsets: [[-0.14, 0, 0], [0.14, 0, 0]] },
+    H2: { color: 0xe0f7fa, radius: 0.14, offsets: [[-0.12, 0, 0], [0.12, 0, 0]] },
+    H2O: { color: 0x82b1ff, radius: 0.18, offsets: [[0, 0, 0], [-0.18, 0.12, 0], [0.18, 0.12, 0]] },
+  };
+  const spec = specs[type];
+  spec.offsets.forEach((offset, index) => {
+    const color = type === 'H2O' && index > 0 ? 0xe0f7fa : spec.color;
+    const radius = type === 'H2O' && index > 0 ? 0.09 : spec.radius;
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(radius, 12, 8),
+      new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.75, roughness: 0.25 })
+    );
+    mesh.position.set(...offset);
+    group.add(mesh);
+  });
+  return group;
+}
+
+function makeMicroLabel(text, color, position) {
+  const label = makeLabel(text, color);
+  label.element.style.fontSize = '10px';
+  label.position.copy(position);
+  microGroup.add(label);
+  return label;
+}
+
+function microReactionSpec() {
+  if (state.mode === MODE.OCV) return null;
+  const air = microConfig.air;
+  if (state.mode === MODE.SOFC) {
+    return air
+      ? { gasReact: 'O2', gasProduct: null, electronReact: 4, electronProduct: 0, ionReact: 0, ionProduct: 2 }
+      : { gasReact: 'H2', gasProduct: 'H2O', electronReact: 0, electronProduct: 2, ionReact: 1, ionProduct: 0 };
+  }
+  return air
+    ? { gasReact: null, gasProduct: 'O2', electronReact: 0, electronProduct: 4, ionReact: 2, ionProduct: 0 }
+    : { gasReact: 'H2O', gasProduct: 'H2', electronReact: 2, electronProduct: 0, ionReact: 0, ionProduct: 1 };
+}
+
+function microPath(start, end, spread = 0.5) {
+  return {
+    start: start.clone().add(new THREE.Vector3((microRandom() - 0.5) * spread * 2, (microRandom() - 0.5) * spread, (microRandom() - 0.5) * spread * 2)),
+    end: end.clone().add(new THREE.Vector3((microRandom() - 0.5) * spread, (microRandom() - 0.5) * spread, (microRandom() - 0.5) * spread)),
+    bend: new THREE.Vector3((microRandom() - 0.5) * 1.4, (microRandom() - 0.5) * 0.5, (microRandom() - 0.5) * 1.4),
+  };
+}
+
+function addMicroParticle(event, object, path, key) {
+  object.userData.microPath = path;
+  object.visible = false;
+  event.group.add(object);
+  event[key].push(object);
+  return object;
+}
+
+function createMicroEvent(index) {
+  const spec = microReactionSpec();
+  if (!spec) return null;
+  const event = {
+    group: new THREE.Group(),
+    progress: index / 6,
+    spec,
+    site: microSites[index % microSites.length].clone(),
+    gasReact: [], gasProduct: [],
+    electronReact: [], electronProduct: [],
+    ionReact: [], ionProduct: [],
+    flash: null,
+  };
+  event.site.x += (microRandom() - 0.5) * 0.3;
+  event.site.z += (microRandom() - 0.5) * 0.3;
+  const gasEnd = new THREE.Vector3(event.site.x + (microRandom() - 0.5) * 2.2, microConfig.channelY + (microConfig.air ? 1.1 : -1.1), event.site.z + (microRandom() - 0.5) * 1.8);
+  const electronEnd = new THREE.Vector3(event.site.x + (microRandom() - 0.5) * 2.4, microConfig.collectorY, event.site.z + (microRandom() - 0.5) * 2);
+  const ionEnd = new THREE.Vector3(event.site.x + (microRandom() - 0.5) * 1.2, microConfig.electrolyteY, event.site.z + (microRandom() - 0.5) * 1.2);
+  if (spec.gasReact) addMicroParticle(event, makeMolecule(spec.gasReact), microPath(gasEnd, event.site, 0.25), 'gasReact');
+  if (spec.gasProduct) addMicroParticle(event, makeMolecule(spec.gasProduct), microPath(event.site, gasEnd, 0.25), 'gasProduct');
+  for (let i = 0; i < spec.electronReact; i++) addMicroParticle(event, makeMicroSprite(texElectron, 0x00e5ff, 0.42), microPath(electronEnd, event.site), 'electronReact');
+  for (let i = 0; i < spec.electronProduct; i++) addMicroParticle(event, makeMicroSprite(texElectron, 0x00e5ff, 0.42), microPath(event.site, electronEnd), 'electronProduct');
+  for (let i = 0; i < spec.ionReact; i++) addMicroParticle(event, makeMicroSprite(texO2ion, 0xff3d00, 0.72), microPath(ionEnd, event.site), 'ionReact');
+  for (let i = 0; i < spec.ionProduct; i++) addMicroParticle(event, makeMicroSprite(texO2ion, 0xff3d00, 0.72), microPath(event.site, ionEnd), 'ionProduct');
+  event.flash = makeMicroSprite(texMicroFlash, 0xffffff, 1);
+  event.flash.position.copy(event.site);
+  event.flash.visible = false;
+  event.group.add(event.flash);
+  event.group.visible = false;
+  microGroup.add(event.group);
+  return event;
+}
+
+function buildMicro(layerId) {
+  clearMicro();
+  microSeed = layerId === 'air_electrode' ? 42 : 84;
+  reactionCount = 0;
+  const air = layerId === 'air_electrode';
+  const interfaceY = air ? -1.8 : 1.8;
+  microConfig = {
+    layerId, air, interfaceY,
+    channelY: -interfaceY,
+    electrolyteY: interfaceY + (air ? -0.75 : 0.75),
+    collectorY: -interfaceY + (air ? 0.02 : -0.02),
+    tpbY: interfaceY + (air ? 0.38 : -0.38),
+  };
+  const electrolyte = new THREE.Mesh(
+    new THREE.BoxGeometry(11, 1.5, 7),
+    new THREE.MeshStandardMaterial({ color: 0x5b4a24, emissive: 0xffb300, emissiveIntensity: 0.16, transparent: true, opacity: 0.48, roughness: 0.3, metalness: 0.25 })
+  );
+  electrolyte.position.y = microConfig.electrolyteY;
+  microGroup.add(electrolyte);
+  const electrolyteEdges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(electrolyte.geometry),
+    new THREE.LineBasicMaterial({ color: 0xffb300, transparent: true, opacity: 0.65 })
+  );
+  electrolyteEdges.position.copy(electrolyte.position);
+  microGroup.add(electrolyteEdges);
+  const channel = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(11, 1.8, 7)),
+    new THREE.LineBasicMaterial({ color: 0x82b1ff, transparent: true, opacity: 0.28 })
+  );
+  channel.position.y = microConfig.channelY + (air ? 0.9 : -0.9);
+  microGroup.add(channel);
+  const collector = new THREE.Mesh(
+    new THREE.BoxGeometry(11, 0.12, 7),
+    new THREE.MeshStandardMaterial({ color: 0x33454f, emissive: 0x00e5ff, emissiveIntensity: 0.25, metalness: 0.85, roughness: 0.25, transparent: true, opacity: 0.8 })
+  );
+  collector.position.y = microConfig.collectorY;
+  microGroup.add(collector);
+  for (const x of [-3.6, 0, 3.6]) {
+    for (const z of [-1.7, 1.7]) {
+      const position = new THREE.Vector3(x + (microRandom() - 0.5) * 0.4, microConfig.tpbY, z + (microRandom() - 0.5) * 0.4);
+      microSites.push(position);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.32, 0.035, 8, 32),
+        new THREE.MeshStandardMaterial({ color: 0x00e676, emissive: 0x00e676, emissiveIntensity: 0.75, transparent: true, opacity: 0.82 })
+      );
+      ring.position.copy(position);
+      ring.rotation.x = Math.PI / 2;
+      microGroup.add(ring);
+      microRings.push(ring);
+      const glow = makeMicroSprite(texMicroFlash, 0x00e676, 0.65);
+      glow.position.copy(position);
+      microGroup.add(glow);
+    }
+  }
+  for (let i = 0; i < 46; i++) {
+    const x = (microRandom() - 0.5) * 10.4;
+    const y = (microRandom() - 0.5) * 2.2;
+    const z = (microRandom() - 0.5) * 6.4;
+    if (microSites.some(site => Math.hypot(site.x - x, site.z - z) < 0.8 && Math.abs(site.y - y) < 0.85)) continue;
+    const electronic = microRandom() < 0.58;
+    const color = electronic ? (air ? 0x6f5b66 : 0x7f8b91) : 0xa87532;
+    const grain = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.24 + microRandom() * 0.32, 0),
+      new THREE.MeshStandardMaterial({
+        color,
+        emissive: electronic ? (air ? 0x401c2c : 0x17343a) : 0x5c3508,
+        emissiveIntensity: 0.25,
+        metalness: electronic ? 0.75 : 0.15,
+        roughness: 0.45,
+        transparent: true,
+        opacity: electronic ? 0.88 : 0.72,
+        flatShading: true,
+      })
+    );
+    grain.position.set(x, y, z);
+    grain.rotation.set(microRandom() * Math.PI, microRandom() * Math.PI, microRandom() * Math.PI);
+    microGroup.add(grain);
+  }
+  makeMicroLabel('Gas pores', '#82b1ff', new THREE.Vector3(-4.6, microConfig.channelY + (air ? 1.2 : -1.2), 0));
+  makeMicroLabel('Electrolyte • O\u00b2\u207b conductor', '#ffb300', new THREE.Vector3(-4.8, microConfig.electrolyteY, 0));
+  makeMicroLabel('TPB • reaction site', '#00e676', microSites[0].clone().add(new THREE.Vector3(-0.8, 0.65, 0)));
+  makeMicroLabel(air ? 'LSCF electronic path' : 'Ni electronic path', '#00e5ff', new THREE.Vector3(3.8, microConfig.collectorY, 0));
+  microEvents = Array.from({ length: 6 }, (_, index) => createMicroEvent(index)).filter(Boolean);
+  updateScienceUI();
+}
+
+function positionOnMicroPath(object, t) {
+  const path = object.userData.microPath;
+  const u = 1 - t;
+  const cx = (path.start.x + path.end.x) / 2 + path.bend.x;
+  const cy = (path.start.y + path.end.y) / 2 + path.bend.y;
+  const cz = (path.start.z + path.end.z) / 2 + path.bend.z;
+  object.position.set(
+    u * u * path.start.x + 2 * u * t * cx + t * t * path.end.x,
+    u * u * path.start.y + 2 * u * t * cy + t * t * path.end.y,
+    u * u * path.start.z + 2 * u * t * cz + t * t * path.end.z
+  );
+}
+
+function setMicroParticles(particles, visible, t = 0) {
+  for (const particle of particles) {
+    particle.visible = visible;
+    if (visible) positionOnMicroPath(particle, t);
+  }
+}
+
+function updateMicro(dt) {
+  if (!state.focus || !microConfig) return;
+  const active = state.mode !== MODE.OCV && state.currentDensity > 0;
+  microRings.forEach((ring, index) => {
+    const pulse = 1 + 0.12 * Math.sin(elapsed * 4 + index);
+    ring.scale.setScalar(active ? pulse : 0.85);
+    ring.material.emissiveIntensity = active ? 0.8 : 0.2;
+  });
+  for (const event of microEvents) {
+    if (!active) {
+      event.group.visible = false;
+      continue;
+    }
+    event.group.visible = true;
+    const previous = event.progress;
+    const currentScale = Math.max(0.3, Math.min(2, state.currentDensity / 5000));
+    event.progress = (previous + dt * 0.11 * state.speed * state.microSpeed * currentScale) % 1;
+    if (event.progress < previous) {
+      reactionCount++;
+      document.getElementById('reaction-count').textContent = reactionCount;
+    }
+    const reactants = [...event.gasReact, ...event.electronReact, ...event.ionReact];
+    const products = [...event.gasProduct, ...event.electronProduct, ...event.ionProduct];
+    if (event.progress < 0.55) {
+      const t = smoothstep(0, 1, event.progress / 0.55);
+      setMicroParticles(reactants, true, t);
+      setMicroParticles(products, false);
+      event.flash.visible = false;
+    } else if (event.progress < 0.68) {
+      setMicroParticles(reactants, false);
+      setMicroParticles(products, false);
+      const t = (event.progress - 0.55) / 0.13;
+      event.flash.visible = true;
+      event.flash.position.copy(event.site);
+      const size = 0.5 + Math.sin(t * Math.PI) * 2.2;
+      event.flash.scale.set(size, size, 1);
+      event.flash.material.opacity = Math.sin(t * Math.PI);
+    } else {
+      const t = smoothstep(0, 1, (event.progress - 0.68) / 0.32);
+      setMicroParticles(reactants, false);
+      setMicroParticles(products, true, t);
+      event.flash.visible = false;
+    }
+  }
+}
+
+function tweenCamera(position, target, duration = 1) {
+  cameraTween = {
+    fromPosition: camera.position.clone(),
+    fromTarget: controls.target.clone(),
+    toPosition: position.clone(),
+    toTarget: target.clone(),
+    time: 0,
+    duration,
+  };
+}
+
+function updateCameraTween(dt) {
+  if (!cameraTween) return;
+  cameraTween.time += dt;
+  const t = clamp01(cameraTween.time / cameraTween.duration);
+  const eased = t * t * (3 - 2 * t);
+  camera.position.lerpVectors(cameraTween.fromPosition, cameraTween.toPosition, eased);
+  controls.target.lerpVectors(cameraTween.fromTarget, cameraTween.toTarget, eased);
+  if (t >= 1) cameraTween = null;
+}
+
+controls.addEventListener('start', () => {
+  cameraTween = null;
+});
+
+function enterFocus(layerId) {
+  if (state.focus || !['fuel_electrode', 'air_electrode'].includes(layerId)) return;
+  state.focus = layerId;
+  savedView = { position: camera.position.clone(), target: controls.target.clone() };
+  document.body.classList.add('focused');
+  infoPanel.classList.remove('visible');
+  layerGroup.visible = false;
+  circuitGroup.visible = false;
+  for (const flow of Object.values(flows)) flow.setVisible(false);
+  for (const label of Object.values(layerLabels)) label.visible = false;
+  unitLabel.visible = false;
+  for (const flash of flashes) flash.div.remove();
+  flashes.length = 0;
+  buildMicro(layerId);
+  microGroup.visible = true;
+  controls.minDistance = 2;
+  controls.maxDistance = 35;
+  tweenCamera(new THREE.Vector3(8, 4.5, 12), new THREE.Vector3(0, 0, 0), 1.0);
+  updateScienceUI();
+}
+
+function exitFocus() {
+  if (!state.focus) return;
+  const view = savedView;
+  state.focus = null;
+  document.body.classList.remove('focused');
+  microGroup.visible = false;
+  clearMicro();
+  microConfig = null;
+  layerGroup.visible = true;
+  circuitGroup.visible = state.showCircuit;
+  for (const flow of Object.values(flows)) flow.setVisible(true);
+  flows.electronsCircuit.setVisible(state.showCircuit);
+  for (const label of Object.values(layerLabels)) label.visible = state.showLabels;
+  unitLabel.visible = state.showLabels;
+  controls.minDistance = 3;
+  controls.maxDistance = 120;
+  if (view) tweenCamera(view.position, view.target, 1.0);
+  updateScienceUI();
+}
+
 // ============================================================
 //  ANIMATION LOOP
 // ============================================================
@@ -1086,7 +1983,7 @@ function animate() {
   const sofc = state.mode === MODE.SOFC;
 
   // Current density scales particle speed
-  const currentScale = state.currentDensity / 5000;
+  const currentScale = state.mode === MODE.OCV ? 0 : state.currentDensity / 5000;
 
   // --- Electron flows ---
   // SOFC: electrons flow fuel -> air through external circuit (anode to cathode).
@@ -1135,8 +2032,10 @@ function animate() {
   // --- Under-glow light flicker ---
   underGlow.intensity = 25 + 8 * Math.sin(elapsed * 1.7);
 
+  updateCameraTween(dt);
+  if (state.focus) updateMicro(dt);
   updateFlashes(dt);
-  updateExplode();
+  if (!state.focus) updateExplode();
   controls.update();
   composer.render();
   labelRenderer.render(scene, camera);
@@ -1156,11 +2055,13 @@ window.addEventListener('resize', () => {
 // ============================================================
 //  GO
 // ============================================================
+syncOperatingControls();
 setMode(MODE.SOFC);
+updatePotentialPanel();
 animate();
 
 // Expose for debugging
-window.__soc = { scene, camera, state, setMode };
+window.__soc = { scene, camera, state, setMode, enterFocus, exitFocus, calculatePotential, updatePotentialPanel, layerMeshes, microGroup };
 </script>
 </body>
 </html>
