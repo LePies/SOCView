@@ -7,16 +7,19 @@ Interactive 3D learning experience for solid oxide cells (SOC), built with Three
 Open [`soc_3d_experience.html`](soc_3d_experience.html) in any modern browser (internet
 connection required for the Three.js CDN). No build step or installation needed.
 
-## Features
+## Explore
 
-- 3D cell stack: fuel channel, Ni-YSZ fuel electrode, YSZ/CGO electrolyte,
-  LSCF-CGO air electrode, air channel
-- Animated electrons (e⁻) flowing through the external circuit and electrodes
-- Oxide ions (O²⁻) migrating through the electrolyte
-- H₂ / H₂O / O₂ gas transport through channels and porous electrodes
-- SOFC (power generation) / SOEC (electrolysis) mode toggle with correct
-  half-reactions and particle directions
-- Orbit/zoom camera to dive into the cell, layer separation slider,
-  click-to-inspect layer info panels, X-ray electrode view
+- Orbit and zoom through the cell stack: fuel channel, Ni-YSZ fuel electrode,
+  YSZ/CGO electrolyte, LSCF-CGO air electrode, and air channel.
+- Click an electrode, or use **Fuel pores** / **Air pores**, to enter the porous
+  microscope. Reactants converge on triple-phase boundaries, react, and leave as
+  products with the correct direction for SOFC, SOEC, or open-circuit operation.
+- Use the microscope **Reaction**, **States**, and **Equations** tabs for guided
+  reaction steps, operating-point controls, and live Nernst, Butler–Volmer,
+  activation, ohmic, concentration, terminal-voltage, and Faraday equations.
+- Drag the overpotential-profile probe to inspect cumulative voltage loss through
+  the cell. Current density and temperature controls update the profile and values.
 
-Related to the [nest-soc](https://github.com/dtudk/nest-soc) modeling package (DTU NEST project).
+The potential model is an illustrative teaching model, not a replacement for the
+resolved [nest-soc](https://github.com/dtudk/nest-soc) simulation package (DTU NEST
+project). Microscope feature sizes and the profile axis are not to scale.
