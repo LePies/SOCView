@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEST-SOC // Digital Twin // Multi-Physics Solid Oxide Cell</title>
+<style>
+  :root {
+    --cyan: #00e5ff;
+    --amber: #ffb300;
+    --red: #ff3d00;
+    --green: #00e676;
+    --violet: #b388ff;
+    --bg: #030308;
+    --panel: rgba(4, 12, 24, 0.82);
+    --panel-solid: rgba(6, 16, 30, 0.96);
+    --border: rgba(0, 229, 255, 0.25);
+    --border-soft: rgba(0, 229, 255, 0.12);
+    --text: #cfd8dc;
+    --text-dim: #78909c;
+    --text-faint: #546e7a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+  body { font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', monospace; color: var(--text); -webkit-font-smoothing: antialiased; }
+  #scene-container { position: fixed; inset: 0; }
+  canvas { display: block; }
+
+  .hud { position: fixed; z-index: 10; pointer-events: none; }
+  .hud * { pointer-events: auto; }
+
+  /* ---------- Top bar ---------- */
+  #topbar {
+    top: 0; left: 0; right: 0; height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px;
+    background: linear-gradient(180deg, rgba(3,8,16,0.92), rgba(3,8,16,0.0));
+    border-bottom: 1px solid var(--border-soft);
+  }
+  #title-block { border-left: 3px solid var(--cyan); padding: 4px 14px; background: linear-gradient(90deg, rgba(0,229,255,0.08), transparent); }
+  #title-block h1 { font-size: 17px; font-weight: 700; letter-spacing: 4px; color: var(--cyan); text-transform: uppercase; text-shadow: 0 0 12px rgba(0,229,255,0.6); }
+  #title-block .subtitle { font-size: 10px; letter-spacing: 2px; color: var(--text-dim); margin-top: 2px; text-transform: uppercase; }
+  #topbar-center { display: flex; align-items: center; gap: 18px; }
+  #mode-readout { font-size: 13px; letter-spacing: 1px; }
+  #mode-label { font-weight: 700; }
+  .mode-sofc { color: var(--amber); text-shadow: 0 0 8px rgba(255,179,0,0.5); }
+  .mode-soec { color: var(--green); text-shadow: 0 0 8px rgba(0,230,118,0.5); }
+  .mode-ocv { color: var(--cyan); text-shadow: 0 0 8px rgba(0,229,255,0.5); }
+  #twin-status {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 6px 12px; border: 1px solid var(--border); border-radius: 20px;
+    background: rgba(0,229,255,0.05);
+  }
+  #twin-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-faint); transition: background 0.3s, box-shadow 0.3s; }
+  #twin-status.synced #twin-dot { background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 2s infinite; }
+  #twin-status.paused #twin-dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  #sim-clock { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+  #sim-clock b { color: var(--cyan); font-weight: 600; }
+
+  /* ---------- Generic panel ---------- */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .panel h2 {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 10px;
+    border-bottom: 1px solid var(--border-soft); padding-bottom: 7px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .panel h2 .tag { font-size: 9px; color: var(--text-faint); letter-spacing: 1px; }
+
+  /* ---------- Control panel (left) ---------- */
+  #control-panel { top: 70px; left: 16px; width: 264px; padding: 14px; max-height: calc(100vh - 240px); overflow-y: auto; }
+  #control-panel::-webkit-scrollbar { width: 5px; }
+  #control-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .control-row { margin-bottom: 12px; }
+  .control-row label { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 1px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 5px; }
+  .control-row label .val { color: var(--cyan); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mode-toggle { display: flex; gap: 6px; margin-bottom: 12px; }
+  .mode-btn {
+    flex: 1; padding: 9px 0; text-align: center;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px; cursor: pointer; font-size: 11px; letter-spacing: 1px; font-weight: 700;
+    color: var(--text-dim); text-transform: uppercase; transition: all 0.2s; user-select: none;
+  }
+  .mode-btn:hover { border-color: var(--cyan); color: var(--text); }
+  .mode-btn.active-sofc { background: rgba(255,179,0,0.12); border-color: var(--amber); color: var(--amber); text-shadow: 0 0 8px rgba(255,179,0,0.5); }
+  .mode-btn.active-soec { background: rgba(0,230,118,0.12); border-color: var(--green); color: var(--green); text-shadow: 0 0 8px rgba(0,230,118,0.5); }
+  .mode-btn.active-ocv { background: rgba(0,229,255,0.12); border-color: var(--cyan); color: var(--cyan); text-shadow: 0 0 8px rgba(0,229,255,0.5); }
+
+  input[type=range] { width: 100%; -webkit-appearance: none; appearance: none; height: 4px; border-radius: 2px; outline: none; cursor: pointer; background: linear-gradient(90deg, var(--cyan), rgba(0,229,255,0.15)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--cyan); cursor: pointer; box-shadow: 0 0 10px rgba(0,229,255,0.8); border: 2px solid #0a1a2a; }
+  input[type=range]::-moz-range-thumb { width: 15px; height: 15px; border-radius: 50%; background: var(--cyan); cursor: pointer; box-shadow: 0 0 10px rgba(0,229,255,0.8); border: 2px solid #0a1a2a; }
+  input[type=range]:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .seg-control { display: flex; gap: 4px; margin-bottom: 12px; }
+  .seg-btn {
+    flex: 1; padding: 7px 0; text-align: center; font-size: 10px; letter-spacing: 1px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 5px; cursor: pointer; color: var(--text-dim); text-transform: uppercase; transition: all 0.2s; user-select: none;
+  }
+  .seg-btn:hover { border-color: var(--cyan); }
+  .seg-btn.active { background: rgba(0,229,255,0.14); border-color: var(--cyan); color: var(--cyan); }
+
+  .sim-controls { display: flex; gap: 6px; margin-bottom: 12px; }
+  .sim-btn {
+    flex: 1; padding: 9px 0; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px; cursor: pointer; color: var(--text); text-transform: uppercase; transition: all 0.2s; user-select: none;
+  }
+  .sim-btn:hover { border-color: var(--cyan); }
+  .sim-btn.primary { background: rgba(0,230,118,0.12); border-color: var(--green); color: var(--green); }
+  .sim-btn.primary.paused { background: rgba(255,179,0,0.12); border-color: var(--amber); color: var(--amber); }
+
+  .scenario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .scenario-btn {
+    padding: 8px 6px; text-align: center; font-size: 9.5px; letter-spacing: 0.5px; line-height: 1.3;
+    background: rgba(179,136,255,0.06); border: 1px solid rgba(179,136,255,0.25);
+    border-radius: 6px; cursor: pointer; color: var(--violet); transition: all 0.2s; user-select: none;
+  }
+  .scenario-btn:hover { background: rgba(179,136,255,0.16); border-color: var(--violet); }
+
+  .divider { height: 1px; background: var(--border-soft); margin: 12px 0; }
+  .section-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint); margin-bottom: 8px; }
+
+  /* ---------- Gauges (right) ---------- */
+  #gauges { top: 70px; right: 16px; width: 240px; padding: 14px; }
+  .gauge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .gauge {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border-soft);
+    border-radius: 8px; padding: 9px 10px; position: relative; overflow: hidden;
+  }
+  .gauge .g-label { font-size: 8.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 3px; }
+  .gauge .g-value { font-size: 17px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .gauge .g-unit { font-size: 9px; color: var(--text-faint); margin-left: 2px; }
+  .gauge.wide { grid-column: span 2; }
+  .gauge.amber .g-value { color: var(--amber); }
+  .gauge.green .g-value { color: var(--green); }
+  .gauge.red .g-value { color: var(--red); }
+  .gauge.violet .g-value { color: var(--violet); }
+  .gauge .g-bar { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--cyan); transition: width 0.3s; opacity: 0.7; }
+  .gauge.amber .g-bar { background: var(--amber); }
+  .gauge.green .g-bar { background: var(--green); }
+  .gauge.red .g-bar { background: var(--red); }
+  .gauge.violet .g-bar { background: var(--violet); }
+
+  #field-legend { margin-top: 12px; }
+  #field-legend .fl-title { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 5px; display: flex; justify-content: space-between; }
+  #field-colorbar { height: 12px; border-radius: 3px; border: 1px solid var(--border-soft); }
+  #field-legend .fl-scale { display: flex; justify-content: space-between; font-size: 9px; color: var(--text-faint); margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Bottom dock (plots) ---------- */
+  #bottom-dock {
+    left: 50%; transform: translateX(-50%); bottom: 12px;
+    width: min(920px, calc(100vw - 560px)); min-width: 420px;
+    padding: 12px 14px;
+  }
+  #dock-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+  .dock-tab {
+    padding: 6px 14px; font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 5px; cursor: pointer; color: var(--text-dim); transition: all 0.2s; user-select: none;
+  }
+  .dock-tab:hover { border-color: var(--cyan); color: var(--text); }
+  .dock-tab.active { background: rgba(0,229,255,0.12); border-color: var(--cyan); color: var(--cyan); }
+  .dock-page { display: none; }
+  .dock-page.active { display: block; }
+  .plot-canvas { width: 100%; height: 150px; display: block; }
+  .plot-caption { font-size: 9px; color: var(--text-faint); letter-spacing: 1px; margin-top: 6px; text-align: center; text-transform: uppercase; }
+
+  /* ---------- Buttons ---------- */
+  .action-btn {
+    display: inline-block; padding: 9px 14px; text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: 1px;
+    background: rgba(0,229,255,0.08); border: 1px solid var(--border); border-radius: 6px;
+    cursor: pointer; color: var(--cyan); text-transform: uppercase; transition: all 0.2s; user-select: none;
+  }
+  .action-btn:hover { background: rgba(0,229,255,0.18); }
+  .action-btn.violet { background: rgba(179,136,255,0.08); border-color: rgba(179,136,255,0.3); color: var(--violet); }
+  .action-btn.violet:hover { background: rgba(179,136,255,0.18); }
+  .action-row { display: flex; gap: 8px; margin-top: 12px; }
+  .action-row .action-btn { flex: 1; }
+
+  /* ---------- Lab modal ---------- */
+  #lab-modal {
+    position: fixed; inset: 0; z-index: 40; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+  }
+  #lab-modal.open { display: flex; }
+  .lab-shell {
+    width: min(880px, 94vw); max-height: 88vh; display: flex; flex-direction: column;
+    background: var(--panel-solid); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 0 60px rgba(0,229,255,0.12); overflow: hidden;
+  }
+  .lab-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 22px; border-bottom: 1px solid var(--border-soft); }
+  .lab-header h2 { font-size: 15px; letter-spacing: 3px; color: var(--cyan); text-transform: uppercase; border: none; margin: 0; padding: 0; }
+  .lab-header p { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; margin-top: 3px; }
+  .lab-close { background: none; border: 1px solid var(--border); color: var(--text-dim); font-size: 16px; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+  .lab-close:hover { border-color: var(--red); color: var(--red); }
+  .lab-tabs { display: flex; gap: 4px; padding: 12px 22px 0; border-bottom: 1px solid var(--border-soft); flex-wrap: wrap; }
+  .lab-tab { padding: 8px 16px; font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; color: var(--text-dim); transition: all 0.2s; }
+  .lab-tab:hover { color: var(--text); }
+  .lab-tab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+  .lab-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+  .lab-page { display: none; }
+  .lab-page.active { display: block; }
+  .lab-body::-webkit-scrollbar { width: 6px; }
+  .lab-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ---------- Contrast experiment ---------- */
+  .contrast-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+  .contrast-col { background: rgba(255,255,255,0.03); border: 1px solid var(--border-soft); border-radius: 10px; padding: 14px; }
+  .contrast-col.sofc { border-top: 3px solid var(--amber); }
+  .contrast-col.soec { border-top: 3px solid var(--green); }
+  .contrast-col h3 { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+  .contrast-col.sofc h3 { color: var(--amber); }
+  .contrast-col.soec h3 { color: var(--green); }
+  .contrast-stat { display: flex; justify-content: space-between; font-size: 11px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .contrast-stat span { color: var(--text-dim); }
+  .contrast-stat b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .checklist { margin: 14px 0; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; margin-bottom: 7px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-soft); border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 12px; }
+  .check-item:hover { border-color: var(--cyan); }
+  .check-item.selected { border-color: var(--cyan); background: rgba(0,229,255,0.08); }
+  .check-item.correct { border-color: var(--green); background: rgba(0,230,118,0.08); }
+  .check-item.wrong { border-color: var(--red); background: rgba(255,61,0,0.08); }
+  .check-box { width: 16px; height: 16px; border: 2px solid var(--text-dim); border-radius: 4px; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+  .check-item.selected .check-box { border-color: var(--cyan); }
+  .check-item.correct .check-box { border-color: var(--green); color: var(--green); }
+  .check-item.wrong .check-box { border-color: var(--red); color: var(--red); }
+  .feedback-box { margin-top: 12px; padding: 12px 14px; border-radius: 8px; font-size: 12px; line-height: 1.5; display: none; }
+  .feedback-box.show { display: block; }
+  .feedback-box.good { background: rgba(0,230,118,0.08); border: 1px solid rgba(0,230,118,0.3); color: var(--green); }
+  .feedback-box.bad { background: rgba(255,61,0,0.08); border: 1px solid rgba(255,61,0,0.3); color: #ff8a65; }
+
+  /* ---------- Missions ---------- */
+  .mission-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border-soft); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
+  .mission-card.done { border-color: rgba(0,230,118,0.4); }
+  .mission-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .mission-head h4 { font-size: 12.5px; color: var(--text); letter-spacing: 0.5px; }
+  .mission-xp { font-size: 10px; color: var(--amber); font-weight: 700; letter-spacing: 1px; }
+  .mission-card.done .mission-xp { color: var(--green); }
+  .mission-desc { font-size: 11px; color: var(--text-dim); line-height: 1.5; margin-bottom: 8px; }
+  .mission-status { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+  .mission-status.pending { color: var(--text-faint); }
+  .mission-status.done { color: var(--green); }
+
+  /* ---------- Predict card ---------- */
+  #predict-overlay { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.55); backdrop-filter: blur(3px); }
+  #predict-overlay.open { display: flex; }
+  .predict-card { width: min(460px, 92vw); background: var(--panel-solid); border: 1px solid var(--violet); border-radius: 14px; padding: 24px; box-shadow: 0 0 50px rgba(179,136,255,0.2); }
+  .predict-card h3 { font-size: 14px; letter-spacing: 2px; color: var(--violet); text-transform: uppercase; margin-bottom: 6px; }
+  .predict-card .predict-q { font-size: 13px; color: var(--text); line-height: 1.5; margin-bottom: 16px; }
+  .predict-option { display: block; width: 100%; text-align: left; padding: 11px 14px; margin-bottom: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-soft); border-radius: 8px; cursor: pointer; color: var(--text); font-size: 12px; transition: all 0.2s; font-family: inherit; }
+  .predict-option:hover { border-color: var(--violet); background: rgba(179,136,255,0.08); }
+  .predict-option.selected { border-color: var(--violet); background: rgba(179,136,255,0.14); }
+  .predict-option.correct { border-color: var(--green); background: rgba(0,230,118,0.1); }
+  .predict-option.wrong { border-color: var(--red); background: rgba(255,61,0,0.1); }
+  .predict-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+  /* ---------- Equations ---------- */
+  .eq-block { background: rgba(255,255,255,0.02); border: 1px solid var(--border-soft); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .eq-block .eq-name { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--cyan); margin-bottom: 6px; }
+  .eq-block .eq-formula { font-size: 13px; color: var(--text); font-family: 'Cambria Math', 'Times New Roman', serif; margin-bottom: 6px; }
+  .eq-block .eq-live { font-size: 11px; color: var(--green); font-variant-numeric: tabular-nums; }
+  .eq-block .eq-note { font-size: 10px; color: var(--text-faint); margin-top: 5px; line-height: 1.4; }
+
+  /* ---------- Toast ---------- */
+  #toast { position: fixed; bottom: 200px; left: 50%; transform: translateX(-50%) translateY(20px); z-index: 60; background: var(--panel-solid); border: 1px solid var(--cyan); color: var(--cyan); padding: 11px 22px; border-radius: 8px; font-size: 12px; letter-spacing: 0.5px; opacity: 0; transition: all 0.3s; pointer-events: none; max-width: 80vw; text-align: center; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- Loading ---------- */
+  #loading { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.6s; }
+  #loading.hidden { opacity: 0; pointer-events: none; }
+  #loading h2 { font-size: 18px; letter-spacing: 6px; color: var(--cyan); text-transform: uppercase; text-shadow: 0 0 20px rgba(0,229,255,0.6); margin-bottom: 20px; }
+  .load-bar-track { width: 280px; height: 3px; background: rgba(0,229,255,0.1); border-radius: 2px; overflow: hidden; }
+  .load-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width 0.3s; box-shadow: 0 0 10px var(--cyan); }
+  .load-status { margin-top: 14px; font-size: 11px; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; }
+
+  /* ---------- 3D labels ---------- */
+  .layer-label { color: var(--text); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; background: rgba(3,8,16,0.7); padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-soft); white-space: nowrap; pointer-events: none; text-shadow: 0 0 6px rgba(0,0,0,0.8); }
+  .layer-label.fuel { border-color: rgba(0,230,118,0.4); color: var(--green); }
+  .layer-label.air { border-color: rgba(255,82,82,0.4); color: #ff8a65; }
+  .layer-label.elec { border-color: rgba(255,179,0,0.4); color: var(--amber); }
+  .flow-arrow-label { color: var(--cyan); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 8px rgba(0,229,255,0.6); pointer-events: none; }
+
+  #hint { bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--text-faint); letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+
+  @media (max-width: 1180px) {
+    #bottom-dock { width: calc(100vw - 32px); min-width: 0; bottom: 8px; }
+    #gauges { display: none; }
+  }
+  @media (max-width: 760px) {
+    #control-panel { width: 220px; }
+    #bottom-dock { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="scene-container"></div>
+
+<div id="loading">
+  <h2>SOC Digital Twin</h2>
+  <div class="load-bar-track"><div class="load-bar" id="load-bar"></div></div>
+  <div class="load-status" id="load-status">Initializing multi-physics core...</div>
+</div>
+
+<!-- Top bar -->
+<div id="topbar" class="hud">
+  <div id="title-block">
+    <h1>SOC Digital Twin</h1>
+    <div class="subtitle">Multi-Physics • Spatially-Resolved • Transient</div>
+  </div>
+  <div id="topbar-center">
+    <div id="mode-readout">MODE: <span id="mode-label" class="mode-sofc">SOFC — Power Generation</span></div>
+    <div id="twin-status" class="synced"><div id="twin-dot"></div><span id="twin-status-text">Twin Synced</span></div>
+    <div id="sim-clock">t = <b id="sim-time">0.0</b> s</div>
+  </div>
+  <div style="width: 200px;"></div>
+</div>
+
+<!-- Control panel -->
+<div id="control-panel" class="hud panel">
+  <h2>Operating Controls</h2>
+  <div class="mode-toggle">
+    <div class="mode-btn active-sofc" id="btn-sofc">SOFC</div>
+    <div class="mode-btn" id="btn-soec">SOEC</div>
+    <div class="mode-btn" id="btn-ocv">OCV</div>
+  </div>
+
+  <div class="control-row">
+    <label>Current Density <span class="val" id="current-val">5000 A/m²</span></label>
+    <input type="range" id="current-slider" min="0" max="15000" value="5000" step="100">
+  </div>
+  <div class="control-row">
+    <label>Inlet Temperature <span class="val" id="temp-val">800 °C</span></label>
+    <input type="range" id="temp-slider" min="650" max="950" value="800" step="5">
+  </div>
+  <div class="control-row">
+    <label>Fuel Flow <span class="val" id="fuel-flow-val">500 ml/min</span></label>
+    <input type="range" id="fuel-flow-slider" min="100" max="1500" value="500" step="25">
+  </div>
+  <div class="control-row">
+    <label>Inlet H₂ Fraction <span class="val" id="h2-frac-val">0.50</span></label>
+    <input type="range" id="h2-frac-slider" min="5" max="95" value="50" step="1">
+  </div>
+  <div class="control-row">
+    <label>Air Flow <span class="val" id="air-flow-val">2000 ml/min</span></label>
+    <input type="range" id="air-flow-slider" min="500" max="6000" value="2000" step="100">
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-label">3D Field Overlay</div>
+  <div class="seg-control" id="field-selector">
+    <div class="seg-btn active" data-field="temperature">Temp</div>
+    <div class="seg-btn" data-field="h2">H₂</div>
+    <div class="seg-btn" data-field="current">j</div>
+    <div class="seg-btn" data-field="none">Off</div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-label">Transient Engine</div>
+  <div class="sim-controls">
+    <div class="sim-btn primary" id="btn-play">❚❚ Pause</div>
+    <div class="sim-btn" id="btn-step">Step</div>
+    <div class="sim-btn" id="btn-reset">Reset</div>
+  </div>
+  <div class="control-row">
+    <label>Sim Speed <span class="val" id="sim-speed-val">1.0×</span></label>
+    <input type="range" id="sim-speed-slider" min="0" max="500" value="100">
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-label">Scenario Presets</div>
+  <div class="scenario-grid">
+    <div class="scenario-btn" data-scenario="load-step">Load Step</div>
+    <div class="scenario-btn" data-scenario="fuel-starve">Fuel Starvation</div>
+    <div class="scenario-btn" data-scenario="thermal-surge">Thermal Surge</div>
+    <div class="scenario-btn" data-scenario="soec-switch">SOEC Switch</div>
+  </div>
+
+  <div class="action-row">
+    <div class="action-btn violet" id="btn-contrast">Contrast Lab</div>
+    <div class="action-btn violet" id="btn-missions">Missions</div>
+  </div>
+  <div class="action-row">
+    <div class="action-btn" id="btn-equations">Equations</div>
+    <div class="action-btn" id="btn-export">Export</div>
+  </div>
+</div>
+
+<!-- Gauges -->
+<div id="gauges" class="hud panel">
+  <h2>Live Twin Telemetry <span class="tag" id="gauge-hz">-- Hz</span></h2>
+  <div class="gauge-grid">
+    <div class="gauge amber"><div class="g-label">Terminal V</div><div class="g-value"><span id="g-voltage">--</span><span class="g-unit">V</span></div><div class="g-bar" id="gbar-voltage"></div></div>
+    <div class="gauge"><div class="g-label">Current</div><div class="g-value"><span id="g-current">--</span><span class="g-unit">A</span></div><div class="g-bar" id="gbar-current"></div></div>
+    <div class="gauge green"><div class="g-label">Power Density</div><div class="g-value"><span id="g-power">--</span><span class="g-unit">kW/m²</span></div><div class="g-bar" id="gbar-power"></div></div>
+    <div class="gauge violet"><div class="g-label">Efficiency</div><div class="g-value"><span id="g-eff">--</span><span class="g-unit">%</span></div><div class="g-bar" id="gbar-eff"></div></div>
+    <div class="gauge red"><div class="g-label">Avg Temp</div><div class="g-value"><span id="g-tavg">--</span><span class="g-unit">°C</span></div><div class="g-bar" id="gbar-tavg"></div></div>
+    <div class="gauge red"><div class="g-label">Hotspot ΔT</div><div class="g-value"><span id="g-thot">--</span><span class="g-unit">K</span></div><div class="g-bar" id="gbar-thot"></div></div>
+    <div class="gauge"><div class="g-label">Fuel Util</div><div class="g-value"><span id="g-util">--</span><span class="g-unit">%</span></div><div class="g-bar" id="gbar-util"></div></div>
+    <div class="gauge green"><div class="g-label">H₂ Rate</div><div class="g-value"><span id="g-h2rate">--</span><span class="g-unit">ml/min</span></div><div class="g-bar" id="gbar-h2rate"></div></div>
+    <div class="gauge wide"><div class="g-label">Dominant Loss / Limiting Factor</div><div class="g-value" style="font-size:13px;"><span id="g-dominant">--</span></div></div>
+  </div>
+  <div id="field-legend">
+    <div class="fl-title"><span id="fl-name">Temperature</span><span id="fl-unit">°C</span></div>
+    <div id="field-colorbar"></div>
+    <div class="fl-scale"><span id="fl-min">--</span><span id="fl-mid">--</span><span id="fl-max">--</span></div>
+  </div>
+</div>
+
+<!-- Bottom dock -->
+<div id="bottom-dock" class="hud panel">
+  <div id="dock-tabs">
+    <div class="dock-tab active" data-dock="spatial">Spatial Profiles</div>
+    <div class="dock-tab" data-dock="throughcell">Through-Cell</div>
+    <div class="dock-tab" data-dock="timeseries">Time Series</div>
+    <div class="dock-tab" data-dock="iv">IV & Power</div>
+  </div>
+  <div class="dock-page active" id="dock-spatial">
+    <canvas class="plot-canvas" id="plot-spatial"></canvas>
+    <div class="plot-caption" id="spatial-caption">Along-channel profiles • fuel inlet → outlet</div>
+  </div>
+  <div class="dock-page" id="dock-throughcell">
+    <canvas class="plot-canvas" id="plot-throughcell"></canvas>
+    <div class="plot-caption">Cumulative overpotential through cell thickness (average segment)</div>
+  </div>
+  <div class="dock-page" id="dock-timeseries">
+    <canvas class="plot-canvas" id="plot-timeseries"></canvas>
+    <div class="plot-caption">Transient response • voltage & temperature vs time</div>
+  </div>
+  <div class="dock-page" id="dock-iv">
+    <canvas class="plot-canvas" id="plot-iv"></canvas>
+    <div class="plot-caption">Polarization & power density from the spatially-resolved model</div>
+  </div>
+</div>
+
+<div id="hint" class="hud">Drag to orbit • Scroll to zoom • Field overlay shows live spatial distribution along the channel</div>
+
+<!-- Lab modal -->
+<div id="lab-modal">
+  <div class="lab-shell">
+    <div class="lab-header">
+      <div>
+        <h2 id="lab-title">Digital Twin Laboratory</h2>
+        <p id="lab-subtitle">Coupled multi-physics analysis & learning modules</p>
+      </div>
+      <button class="lab-close" id="lab-close">×</button>
+    </div>
+    <div class="lab-tabs" id="lab-tabs">
+      <button class="lab-tab active" data-lab="contrast">Sign-vs-Value Contrast</button>
+      <button class="lab-tab" data-lab="missions">Missions</button>
+      <button class="lab-tab" data-lab="equations">Equations</button>
+      <button class="lab-tab" data-lab="limits">Model Scope</button>
+    </div>
+    <div class="lab-body">
+      <div class="lab-page active" id="lab-contrast"></div>
+      <div class="lab-page" id="lab-missions"></div>
+      <div class="lab-page" id="lab-equations"></div>
+      <div class="lab-page" id="lab-limits"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Predict overlay -->
+<div id="predict-overlay">
+  <div class="predict-card" id="predict-card"></div>
+</div>
+
+<div id="toast"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+// ============================================================
+//  PHYSICAL CONSTANTS
+// ============================================================
+const R_GAS = 8.314462618;      // J/(mol*K)
+const FARADAY = 96485.33212;    // C/mol
+const N_E = 2;                  // electrons per H2
+const E0 = 1.0;                 // Nernst reference potential (V), teaching model
+const V_TN = 1.25;              // thermoneutral voltage (V), LHV basis
+const T_REF = 1131.15;          // reference temperature (K) = 858 C
+const ALPHA = 0.5;              // charge-transfer coefficient (closed-form BV inversion)
+const MODE = { SOFC: 'sofc', SOEC: 'soec', OCV: 'ocv' };
+
+// Cell geometry (SI). Active area = L*W = 0.0016 m^2 = 16 cm^2.
+const GEO = { L: 0.10, W: 0.016, thickness: 1.0e-3 };
+GEO.area = GEO.L * GEO.W;
+
+// Thermal network constants (illustrative extension - see Model Scope).
+const TH = { k_s: 1.5, h_conv: 150, G_amb: 0.012, cp_g: 30, rho_cp_s: 2.5e6, mult: 3 };
+
+// ============================================================
+//  USER / TWIN STATE
+// ============================================================
+const state = {
+  mode: MODE.SOFC,
+  currentDensity: 5000,   // target average current density A/m^2
+  inletTempC: 800,
+  fuelFlowMlMin: 500,
+  h2FracIn: 0.50,
+  airFlowMlMin: 2000,
+  field: 'temperature',
+  running: true,
+  simSpeed: 1.0,
+  simTime: 0,
+  N: 24,
+};
+
+// Spatially-resolved twin fields (along-channel segments).
+const twin = {
+  N: state.N,
+  T: new Float64Array(state.N).fill(state.inletTempC + 273.15),
+  j: new Float64Array(state.N),
+  E: new Float64Array(state.N),
+  xH2: new Float64Array(state.N),
+  xH2O: new Float64Array(state.N),
+  xO2: new Float64Array(state.N),
+  etaActF: new Float64Array(state.N),
+  etaActA: new Float64Array(state.N),
+  etaOhm: new Float64Array(state.N),
+  etaConc: new Float64Array(state.N),
+  Vterm: 0,
+  Itotal: 0,
+  jLim: 0,
+  VtermGuess: null,
+  // derived scalars
+  util: 0, powerDensity: 0, efficiency: 0, h2RateMlMin: 0,
+  TavgC: 0, ThotC: 0, TcoldC: 0, dominantLoss: '-',
+  nFuel: 0, nAir: 0,
+};
+
+// ============================================================
+//  ELECTROCHEMISTRY KERNEL  (closed-form Butler-Volmer, alpha=0.5)
+//  j = 2*j0*sinh(F*eta/(R*T))  =>  eta = (R*T/F)*asinh(j/(2*j0))
+// ============================================================
+function etaActivation(j, j0, T) {
+  if (j <= 0) return 0;
+  return (R_GAS * T / FARADAY) * Math.asinh(j / (2 * j0));
+}
+function etaActivationDeriv(j, j0, T) {
+  const x = j / (2 * j0);
+  return (R_GAS * T / FARADAY) * (1 / (2 * j0)) / Math.sqrt(1 + x * x);
+}
+function localCoeffs(T) {
+  return {
+    j0F: 10000 * Math.exp(-100000 / R_GAS * (1 / T - 1 / T_REF)),
+    j0A: 5000 * Math.exp(-120000 / R_GAS * (1 / T - 1 / T_REF)),
+    asr: 2e-5 * Math.exp(80000 / R_GAS * (1 / T - 1 / T_REF)),
+  };
+}
+function nernstPotential(T, xH2, xH2O, xO2) {
+  const ratio = Math.max(xH2, 1e-6) * Math.sqrt(Math.max(xO2, 1e-3)) / Math.max(xH2O, 1e-6);
+  return E0 + R_GAS * T / (N_E * FARADAY) * Math.log(ratio);
+}
+function etaTotal(j, T, c, jLim) {
+  if (j <= 0) return 0;
+  const etaC = -(R_GAS * T / (N_E * FARADAY)) * Math.log(Math.max(1e-6, 1 - j / jLim));
+  return etaActivation(j, c.j0F, T) + etaActivation(j, c.j0A, T) + j * c.asr + etaC;
+}
+function etaTotalDeriv(j, T, c, jLim) {
+  const dC = (R_GAS * T / (N_E * FARADAY)) / Math.max(1e-9, jLim - j);
+  return etaActivationDeriv(j, c.j0F, T) + etaActivationDeriv(j, c.j0A, T) + c.asr + dC;
+}
+// Bracketed Newton solve of etaTotal(j) = dV for local current density.
+function solveLocalJ(dV, T, c, jLim) {
+  if (dV <= 0) return 0;
+  const jmax = jLim * 0.9999;
+  let j = Math.min(jmax * 0.5, Math.max(1, dV * 5000));
+  let lo = 0, hi = jmax;
+  for (let it = 0; it < 40; it++) {
+    const f = etaTotal(j, T, c, jLim) - dV;
+    if (f > 0) hi = j; else lo = j;
+    const d = etaTotalDeriv(j, T, c, jLim);
+    let jn = d > 1e-12 ? j - f / d : (lo + hi) / 2;
+    if (jn <= lo || jn >= hi || !isFinite(jn)) jn = (lo + hi) / 2;
+    if (Math.abs(jn - j) < 1e-6 * Math.max(1, j)) { j = jn; break; }
+    j = jn;
+  }
+  return Math.min(Math.max(j, 0), jmax);
+}
+
+// ============================================================
+//  1D SPATIALLY-RESOLVED ELECTRICAL SOLVER
+//  Marghes along the channel; electrodes are equipotential so a single
+//  terminal voltage drives every segment. Local current density follows
+//  from the local Nernst potential and composition (which evolves as fuel
+//  is consumed / produced upstream). Secant iteration on terminal voltage
+//  matches the target total current.
+// ============================================================
+function solveElectrical() {
+  const N = twin.N;
+  const dA = GEO.area / N;
+  const mode = state.mode;
+  const Tarr = twin.T;
+  const nFuel = state.fuelFlowMlMin / 1000 / 22.414 / 60;
+  const nAir = state.airFlowMlMin / 1000 / 22.414 / 60;
+  const xH2in = state.h2FracIn, xO2in = 0.21;
+  const jLim = Math.max(5000, 20000 * (state.fuelFlowMlMin / 500) * (Math.max(xH2in, 0.05) / 0.5));
+  const Itarget = state.currentDensity * GEO.area;
+  twin.jLim = jLim; twin.nFuel = nFuel; twin.nAir = nAir;
+
+  const coeff = new Array(N);
+  for (let i = 0; i < N; i++) coeff[i] = localCoeffs(Tarr[i]);
+
+  function march(Vterm, record) {
+    let nH2 = nFuel * xH2in, nH2O = nFuel * (1 - xH2in);
+    let nO2 = nAir * xO2in, nAirTot = nAir;
+    const nFuelTot = nFuel;
+    let I = 0;
+    for (let i = 0; i < N; i++) {
+      const T = Tarr[i], c = coeff[i];
+      const xH2i = nH2 / nFuelTot, xH2Oi = nH2O / nFuelTot, xO2i = nO2 / nAirTot;
+      const Ei = nernstPotential(T, xH2i, xH2Oi, xO2i);
+      let ji = 0;
+      if (mode === MODE.SOFC) ji = solveLocalJ(Ei - Vterm, T, c, jLim);
+      else if (mode === MODE.SOEC) ji = solveLocalJ(Vterm - Ei, T, c, jLim);
+      if (record) {
+        twin.j[i] = ji; twin.E[i] = Ei;
+        twin.xH2[i] = xH2i; twin.xH2O[i] = xH2Oi; twin.xO2[i] = xO2i;
+        twin.etaActF[i] = etaActivation(ji, c.j0F, T);
+        twin.etaActA[i] = etaActivation(ji, c.j0A, T);
+        twin.etaOhm[i] = ji * c.asr;
+        twin.etaConc[i] = ji > 0 ? -(R_GAS * T / (N_E * FARADAY)) * Math.log(Math.max(1e-6, 1 - ji / jLim)) : 0;
+      }
+      const dN = ji * dA / (N_E * FARADAY);
+      I += ji * dA;
+      if (mode === MODE.SOFC) { nH2 -= dN; nH2O += dN; nO2 -= 0.5 * dN; nAirTot -= 0.5 * dN; }
+      else if (mode === MODE.SOEC) { nH2O -= dN; nH2 += dN; nO2 += 0.5 * dN; nAirTot += 0.5 * dN; }
+      if (nH2 < 0) nH2 = 0; if (nH2O < 0) nH2O = 0; if (nO2 < 0) nO2 = 0;
+      if (nAirTot < 1e-9) nAirTot = 1e-9;
+    }
+    return I;
+  }
+
+  if (mode === MODE.OCV || Itarget <= 0) {
+    let nH2 = nFuel * xH2in, nH2O = nFuel * (1 - xH2in), nO2 = nAir * xO2in, nAirTot = nAir;
+    const nFuelTot = nFuel;
+    for (let i = 0; i < N; i++) {
+      twin.j[i] = 0;
+      twin.xH2[i] = nH2 / nFuelTot; twin.xH2O[i] = nH2O / nFuelTot; twin.xO2[i] = nO2 / nAirTot;
+      twin.E[i] = nernstPotential(Tarr[i], twin.xH2[i], twin.xH2O[i], twin.xO2[i]);
+      twin.etaActF[i] = twin.etaActA[i] = twin.etaOhm[i] = twin.etaConc[i] = 0;
+    }
+    twin.Vterm = twin.E[0]; twin.Itotal = 0;
+    finalizeDerived();
+    return;
+  }
+
+  // Secant iteration on terminal voltage with warm start.
+  let V = twin.VtermGuess ?? (mode === MODE.SOFC ? 0.7 : 1.3);
+  let I = march(V, false);
+  let Vprev = V, Iprev = I;
+  let V2 = V + (mode === MODE.SOFC ? -0.02 : 0.02);
+  let I2 = march(V2, false);
+  for (let it = 0; it < 40; it++) {
+    const g2 = I2 - Itarget, gprev = Iprev - Itarget, dg = g2 - gprev;
+    let Vn = Math.abs(dg) < 1e-12 ? (V + V2) / 2 : V2 - g2 * (V2 - Vprev) / dg;
+    if (!isFinite(Vn)) Vn = (V + V2) / 2;
+    Vn = mode === MODE.SOFC ? Math.min(1.35, Math.max(0.15, Vn)) : Math.min(2.3, Math.max(0.7, Vn));
+    Vprev = V2; Iprev = I2; V = V2; I = I2; V2 = Vn; I2 = march(V2, false);
+    if (Math.abs(I2 - Itarget) < 1e-4 * Math.max(1, Itarget)) { V = V2; break; }
+  }
+  twin.Vterm = V2;
+  twin.Itotal = march(V2, true); // final recording march
+  twin.VtermGuess = V2;
+  finalizeDerived();
+}
+
+function finalizeDerived() {
+  const N = twin.N;
+  let Tav = 0, Thot = -Infinity, Tcold = Infinity;
+  let sumActF = 0, sumActA = 0, sumOhm = 0, sumConc = 0;
+  for (let i = 0; i < N; i++) {
+    Tav += twin.T[i];
+    if (twin.T[i] > Thot) Thot = twin.T[i];
+    if (twin.T[i] < Tcold) Tcold = twin.T[i];
+    sumActF += twin.etaActF[i]; sumActA += twin.etaActA[i];
+    sumOhm += twin.etaOhm[i]; sumConc += twin.etaConc[i];
+  }
+  twin.TavgC = Tav / N - 273.15;
+  twin.ThotC = Thot - 273.15;
+  twin.TcoldC = Tcold - 273.15;
+  const jAvg = twin.Itotal / GEO.area;
+  twin.powerDensity = jAvg * twin.Vterm; // W/m^2
+  const avgActF = sumActF / N, avgActA = sumActA / N, avgOhm = sumOhm / N, avgConc = sumConc / N;
+  const losses = [['Fuel activation', avgActF], ['Air activation', avgActA], ['Ohmic', avgOhm], ['Concentration', avgConc]];
+  losses.sort((a, b) => b[1] - a[1]);
+  twin.dominantLoss = state.mode === MODE.OCV ? 'Open circuit' : (twin.Itotal <= 0 ? 'No load' : losses[0][0]);
+  // Fuel utilization (SOFC) / steam conversion (SOEC)
+  const reactantIn = state.mode === MODE.SOEC ? (1 - state.h2FracIn) : state.h2FracIn;
+  const maxCurrent = 2 * FARADAY * twin.nFuel * Math.max(reactantIn, 1e-6);
+  twin.util = maxCurrent > 0 ? twin.Itotal / maxCurrent : 0;
+  // Hydrogen: consumed in SOFC, produced in SOEC (mol/s -> ml/min at STP)
+  const h2MolS = twin.Itotal / (N_E * FARADAY);
+  twin.h2RateMlMin = h2MolS * 22.414 * 60 * 1000;
+  // Efficiency (LHV): SOFC = V/V_TN ; SOEC = V_TN/V
+  twin.efficiency = state.mode === MODE.OCV ? 0 :
+    state.mode === MODE.SOFC ? twin.Vterm / V_TN : V_TN / Math.max(0.01, twin.Vterm);
+}
+
+// ============================================================
+//  TRANSIENT THERMAL STEP
+//  Solid node per segment with axial conduction, convection to a gas
+//  stream that marches along the channel and heats up, and ambient loss.
+//  ILLUSTRATIVE EXTENSION - not validated for predictive design.
+// ============================================================
+const thermal = { G_ax: 0, G_conv: 0, G_amb: TH.G_amb, C_s: 0, ready: false };
+function initThermal() {
+  const N = twin.N;
+  const dx = GEO.L / N;
+  thermal.G_ax = TH.k_s * (GEO.W * GEO.thickness) / dx;
+  thermal.G_conv = TH.h_conv * (GEO.W * dx);
+  const volSeg = (GEO.area / N) * GEO.thickness;
+  thermal.C_s = TH.mult * TH.rho_cp_s * volSeg;
+  thermal.ready = true;
+}
+function stepThermal(dt) {
+  const N = twin.N;
+  const modeSign = state.mode === MODE.SOFC ? 1 : state.mode === MODE.SOEC ? -1 : 0;
+  const nDot = Math.max(1e-6, twin.nFuel + twin.nAir);
+  const TinK = state.inletTempC + 273.15;
+  const dA = GEO.area / N;
+  const Tnew = new Float64Array(N);
+  let Tgas = TinK;
+  for (let i = 0; i < N; i++) {
+    const Qgen = modeSign * twin.j[i] * dA * (V_TN - twin.Vterm);
+    const Tim = i === 0 ? TinK : twin.T[i - 1];
+    const Tip = i === N - 1 ? twin.T[i] : twin.T[i + 1];
+    const qCond = thermal.G_ax * (Tim + Tip - 2 * twin.T[i]);
+    const qConv = thermal.G_conv * (twin.T[i] - Tgas);
+    const qAmb = thermal.G_amb * (twin.T[i] - TinK);
+    let dT = (Qgen + qCond - qConv - qAmb) / thermal.C_s * dt;
+    if (!isFinite(dT)) dT = 0;
+    Tnew[i] = Math.min(1600, Math.max(400, twin.T[i] + dT));
+    Tgas += qConv / (nDot * TH.cp_g);
+    if (!isFinite(Tgas)) Tgas = TinK;
+  }
+  twin.T = Tnew;
+}
+function resetThermal() {
+  twin.T = new Float64Array(twin.N).fill(state.inletTempC + 273.15);
+  twin.VtermGuess = null;
+}
+
+// ============================================================
+//  3D SCENE
+// ============================================================
+const container = document.getElementById('scene-container');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+container.appendChild(renderer.domElement);
+
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(window.innerWidth, window.innerHeight);
+labelRenderer.domElement.style.position = 'absolute';
+labelRenderer.domElement.style.top = '0';
+labelRenderer.domElement.style.pointerEvents = 'none';
+container.appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x030308);
+scene.fog = new THREE.FogExp2(0x030308, 0.010);
+
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 500);
+camera.position.set(22, 17, 24);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 6;
+controls.maxDistance = 90;
+controls.maxPolarAngle = Math.PI * 0.92;
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.42, 0.4, 0.9);
+composer.addPass(bloom);
+
+// Lights
+scene.add(new THREE.AmbientLight(0x334455, 1.1));
+const keyLight = new THREE.DirectionalLight(0xbfefff, 1.4);
+keyLight.position.set(18, 30, 12);
+scene.add(keyLight);
+const warmLight = new THREE.DirectionalLight(0xffb300, 0.5);
+warmLight.position.set(-16, 10, -14);
+scene.add(warmLight);
+const rimLight = new THREE.PointLight(0x00e5ff, 0.6, 120);
+rimLight.position.set(0, 6, -20);
+scene.add(rimLight);
+
+// ============================================================
+//  CELL STACK GEOMETRY
+//  Flow runs along +x. Layers stacked in y (fuel side down).
+// ============================================================
+const CELL_X = 20, CELL_Z = 12;
+const LAYERS = [
+  { id: 'fuel_channel',   name: 'Fuel Channel',   mat: 'H₂ / H₂O flow field',  h: 2.0, color: 0x14283a, edge: 0x82b1ff, cls: 'fuel' },
+  { id: 'fuel_electrode', name: 'Fuel Electrode', mat: 'Ni–YSZ cermet',        h: 1.4, color: 0x1e3a24, edge: 0x00e676, cls: 'fuel' },
+  { id: 'electrolyte',    name: 'Electrolyte',    mat: 'YSZ / CGO dense',      h: 0.8, color: 0x2a2a3a, edge: 0xffb300, cls: 'elec' },
+  { id: 'air_electrode',  name: 'Air Electrode',  mat: 'LSCF–CGO perovskite',  h: 1.4, color: 0x3a2230, edge: 0xff5252, cls: 'air' },
+  { id: 'air_channel',    name: 'Air Channel',    mat: 'O₂ / N₂ flow field',   h: 2.0, color: 0x1a2a3a, edge: 0x00e5ff, cls: 'air' },
+];
+const layerY = {};
+{
+  let y = 0;
+  for (const l of LAYERS) { layerY[l.id] = y + l.h / 2; y += l.h; }
+}
+const STACK_H = LAYERS.reduce((s, l) => s + l.h, 0);
+const STACK_TOP = STACK_H;
+const CENTER_Y = STACK_H / 2;
+controls.target.set(0, CENTER_Y, 0);
+
+const stackGroup = new THREE.Group();
+scene.add(stackGroup);
+const layerMeshes = {};
+
+for (const l of LAYERS) {
+  const geo = new THREE.BoxGeometry(CELL_X, l.h, CELL_Z);
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: l.color, metalness: 0.2, roughness: 0.55,
+    transparent: true, opacity: 0.82,
+    transmission: 0.0, clearcoat: 0.4, clearcoatRoughness: 0.6,
+    emissive: new THREE.Color(l.edge).multiplyScalar(0.06),
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.y = layerY[l.id];
+  stackGroup.add(mesh);
+  layerMeshes[l.id] = mesh;
+
+  const edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(geo),
+    new THREE.LineBasicMaterial({ color: l.edge, transparent: true, opacity: 0.55 })
+  );
+  edges.position.y = layerY[l.id];
+  stackGroup.add(edges);
+
+  // Label on the +z face
+  const div = document.createElement('div');
+  div.className = 'layer-label ' + l.cls;
+  div.textContent = l.name;
+  const label = new CSS2DObject(div);
+  label.position.set(-CELL_X / 2 - 0.5, layerY[l.id], CELL_Z / 2);
+  stackGroup.add(label);
+}
+
+// Flow direction arrows (labels)
+function makeFlowLabel(text, x, y, z, color) {
+  const div = document.createElement('div');
+  div.className = 'flow-arrow-label';
+  div.textContent = text;
+  div.style.color = color;
+  const obj = new CSS2DObject(div);
+  obj.position.set(x, y, z);
+  scene.add(obj);
+  return obj;
+}
+makeFlowLabel('FUEL IN →', -CELL_X / 2 - 3, layerY['fuel_channel'], 0, '#82b1ff');
+makeFlowLabel('→ FUEL OUT', CELL_X / 2 + 1, layerY['fuel_channel'], 0, '#82b1ff');
+makeFlowLabel('AIR IN →', -CELL_X / 2 - 3, layerY['air_channel'], 0, '#00e5ff');
+makeFlowLabel('→ AIR OUT', CELL_X / 2 + 1, layerY['air_channel'], 0, '#00e5ff');
+
+// Faint reference grid far below
+const grid = new THREE.GridHelper(120, 60, 0x0a2a3a, 0x071a24);
+grid.position.y = -6;
+scene.add(grid);
+
+// ============================================================
+//  FIELD OVERLAY RIBBON
+//  A plane above the stack, subdivided along the channel (x), whose
+//  vertex colors show the live spatial field (temperature / H2 / j).
+// ============================================================
+const ribbonGroup = new THREE.Group();
+scene.add(ribbonGroup);
+const RIBBON_Y = STACK_TOP + 2.2;
+let ribbonGeo = null, ribbonMesh = null, ribbonColors = null;
+
+function buildRibbon() {
+  if (ribbonMesh) {
+    ribbonGroup.remove(ribbonMesh);
+    ribbonMesh.geometry.dispose();
+    ribbonMesh.material.dispose();
+  }
+  const N = twin.N;
+  ribbonGeo = new THREE.PlaneGeometry(CELL_X, CELL_Z, N, 1);
+  ribbonGeo.rotateX(-Math.PI / 2);
+  const count = ribbonGeo.attributes.position.count;
+  ribbonColors = new Float32Array(count * 3);
+  ribbonGeo.setAttribute('color', new THREE.BufferAttribute(ribbonColors, 3));
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.92, side: THREE.DoubleSide });
+  ribbonMesh = new THREE.Mesh(ribbonGeo, mat);
+  ribbonMesh.position.y = RIBBON_Y;
+  ribbonGroup.add(ribbonMesh);
+
+  // Border frame
+  const frameGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(CELL_X, CELL_Z));
+  frameGeo.rotateX(-Math.PI / 2);
+  const frame = new THREE.LineSegments(frameGeo, new THREE.LineBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.5 }));
+  frame.position.y = RIBBON_Y;
+  ribbonGroup.add(frame);
+  ribbonMesh.userData.frame = frame;
+}
+
+// Support posts connecting ribbon to stack (visual link)
+function buildRibbonPosts() {
+  const mat = new THREE.LineBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.18 });
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const g = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(sx * CELL_X / 2, STACK_TOP, sz * CELL_Z / 2),
+        new THREE.Vector3(sx * CELL_X / 2, RIBBON_Y, sz * CELL_Z / 2),
+      ]);
+      ribbonGroup.add(new THREE.Line(g, mat));
+    }
+  }
+}
+
+// ============================================================
+//  COLORMAPS
+// ============================================================
+const COLORMAPS = {
+  temperature: [[0.0, 0.05, 0.15, 0.45], [0.25, 0.0, 0.55, 0.75], [0.5, 0.1, 0.85, 0.55], [0.75, 1.0, 0.75, 0.1], [1.0, 1.0, 0.2, 0.05]],
+  h2: [[0.0, 0.03, 0.05, 0.28], [0.5, 0.0, 0.55, 0.55], [1.0, 0.55, 1.0, 0.2]],
+  current: [[0.0, 0.04, 0.02, 0.10], [0.5, 0.75, 0.3, 0.0], [1.0, 1.0, 0.92, 0.55]],
+};
+function colormap(name, t) {
+  const stops = COLORMAPS[name] || COLORMAPS.temperature;
+  t = Math.max(0, Math.min(1, t));
+  for (let i = 0; i < stops.length - 1; i++) {
+    const a = stops[i], b = stops[i + 1];
+    if (t >= a[0] && t <= b[0]) {
+      const f = (t - a[0]) / Math.max(1e-6, b[0] - a[0]);
+      return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
+    }
+  }
+  const l = stops[stops.length - 1];
+  return [l[1], l[2], l[3]];
+}
+function colormapCss(name) {
+  const stops = COLORMAPS[name] || COLORMAPS.temperature;
+  return 'linear-gradient(90deg, ' + stops.map(s =>
+    `rgb(${Math.round(s[1] * 255)},${Math.round(s[2] * 255)},${Math.round(s[3] * 255)}) ${Math.round(s[0] * 100)}%`
+  ).join(', ') + ')';
+}
+
+// Returns the active field array and its display transform.
+function activeField() {
+  const N = twin.N;
+  if (state.field === 'temperature') {
+    const arr = new Array(N);
+    for (let i = 0; i < N; i++) arr[i] = twin.T[i] - 273.15;
+    return { arr, name: 'Temperature', unit: '°C', map: 'temperature', minSpan: 8, fmt: v => v.toFixed(0) };
+  }
+  if (state.field === 'h2') {
+    const arr = Array.from(twin.xH2);
+    return { arr, name: 'H₂ mole fraction', unit: '', map: 'h2', minSpan: 0.02, fmt: v => v.toFixed(3) };
+  }
+  if (state.field === 'current') {
+    const arr = Array.from(twin.j);
+    return { arr, name: 'Current density', unit: 'A/m²', map: 'current', minSpan: 800, fmt: v => v.toFixed(0) };
+  }
+  return null;
+}
+
+// Display range with a minimum span so tiny fluctuations are not exaggerated
+// into a full colormap sweep; colours and legend stay consistent and honest.
+function displayRange(arr, minSpan) {
+  let mn = Infinity, mx = -Infinity;
+  for (let i = 0; i < arr.length; i++) { const v = arr[i]; if (v < mn) mn = v; if (v > mx) mx = v; }
+  const mid = (mn + mx) / 2;
+  const span = Math.max(mx - mn, minSpan || 1e-6);
+  return { min: mid - span / 2, max: mid + span / 2, span };
+}
+
+function updateRibbon() {
+  if (!ribbonMesh || state.field === 'none') {
+    if (ribbonMesh) ribbonMesh.visible = false;
+    if (ribbonMesh && ribbonMesh.userData.frame) ribbonMesh.userData.frame.visible = false;
+    return;
+  }
+  ribbonMesh.visible = true;
+  if (ribbonMesh.userData.frame) ribbonMesh.userData.frame.visible = true;
+  const field = activeField();
+  if (!field) { ribbonMesh.visible = false; return; }
+  const N = twin.N;
+  const range = displayRange(field.arr, field.minSpan);
+  const span = range.span;
+  const pos = ribbonGeo.attributes.position;
+  const cols = ribbonGeo.attributes.color;
+  for (let v = 0; v < pos.count; v++) {
+    const x = pos.getX(v);
+    // map x in [-CELL_X/2, CELL_X/2] to segment index
+    let seg = Math.round((x + CELL_X / 2) / CELL_X * N - 0.5);
+    seg = Math.max(0, Math.min(N - 1, seg));
+    const t = (field.arr[seg] - range.min) / span;
+    const [r, g, b] = colormap(field.map, t);
+    cols.setXYZ(v, r, g, b);
+  }
+  cols.needsUpdate = true;
+  updateFieldLegend(field, range.min, range.max);
+}
+
+// ============================================================
+//  GAS FLOW PARTICLES
+// ============================================================
+const flowGroup = new THREE.Group();
+scene.add(flowGroup);
+const flowParticles = [];
+function buildFlowParticles() {
+  const mkStream = (y, color, count, zSpread) => {
+    const geo = new THREE.BufferGeometry();
+    const positions = new Float32Array(count * 3);
+    const seeds = [];
+    for (let i = 0; i < count; i++) {
+      const x = (Math.random() - 0.5) * CELL_X;
+      const z = (Math.random() - 0.5) * zSpread;
+      positions[i * 3] = x; positions[i * 3 + 1] = y; positions[i * 3 + 2] = z;
+      seeds.push({ x, z, speed: 0.6 + Math.random() * 0.8 });
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({ color, size: 0.28, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+    const pts = new THREE.Points(geo, mat);
+    flowGroup.add(pts);
+    flowParticles.push({ pts, seeds, y, count });
+  };
+  mkStream(layerY['fuel_channel'], 0x82b1ff, 60, CELL_Z * 0.7);
+  mkStream(layerY['air_channel'], 0x00e5ff, 60, CELL_Z * 0.7);
+}
+function updateFlowParticles(dt) {
+  const flowSpeed = 1.5 + state.fuelFlowMlMin / 500;
+  for (const stream of flowParticles) {
+    const pos = stream.pts.geometry.attributes.position;
+    for (let i = 0; i < stream.count; i++) {
+      const s = stream.seeds[i];
+      s.x += dt * flowSpeed * s.speed * state.simSpeed * (state.running ? 1 : 0);
+      if (s.x > CELL_X / 2) s.x -= CELL_X;
+      pos.setX(i, s.x);
+    }
+    pos.needsUpdate = true;
+  }
+}
+
+// ============================================================
+//  DASHBOARD — GAUGES & FIELD LEGEND
+// ============================================================
+function setGauge(id, barId, value, max, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+  const bar = document.getElementById(barId);
+  if (bar) bar.style.width = Math.max(0, Math.min(100, (value / max) * 100)) + '%';
+}
+function updateGauges() {
+  setGauge('g-voltage', 'gbar-voltage', twin.Vterm, 1.5, twin.Vterm.toFixed(3));
+  setGauge('g-current', 'gbar-current', twin.Itotal, 24, twin.Itotal.toFixed(2));
+  setGauge('g-power', 'gbar-power', twin.powerDensity / 1000, 6, (twin.powerDensity / 1000).toFixed(2));
+  setGauge('g-eff', 'gbar-eff', twin.efficiency * 100, 100, (twin.efficiency * 100).toFixed(0));
+  setGauge('g-tavg', 'gbar-tavg', twin.TavgC, 1000, twin.TavgC.toFixed(0));
+  setGauge('g-thot', 'gbar-thot', (twin.ThotC - twin.TcoldC), 60, (twin.ThotC - twin.TcoldC).toFixed(1));
+  setGauge('g-util', 'gbar-util', twin.util * 100, 100, (twin.util * 100).toFixed(0));
+  const h2disp = state.mode === MODE.SOEC ? twin.h2RateMlMin : twin.h2RateMlMin;
+  setGauge('g-h2rate', 'gbar-h2rate', h2disp, 400, h2disp.toFixed(0));
+  const dom = document.getElementById('g-dominant');
+  if (dom) dom.textContent = twin.dominantLoss;
+}
+function updateFieldLegend(field, min, max) {
+  const nameEl = document.getElementById('fl-name');
+  const unitEl = document.getElementById('fl-unit');
+  const barEl = document.getElementById('field-colorbar');
+  if (!field) {
+    if (nameEl) nameEl.textContent = 'Overlay off';
+    if (unitEl) unitEl.textContent = '';
+    if (barEl) barEl.style.background = 'rgba(255,255,255,0.05)';
+    document.getElementById('fl-min').textContent = '';
+    document.getElementById('fl-mid').textContent = '';
+    document.getElementById('fl-max').textContent = '';
+    return;
+  }
+  if (nameEl) nameEl.textContent = field.name;
+  if (unitEl) unitEl.textContent = field.unit;
+  if (barEl) barEl.style.background = colormapCss(field.map);
+  const mid = (min + max) / 2;
+  document.getElementById('fl-min').textContent = field.fmt(min);
+  document.getElementById('fl-mid').textContent = field.fmt(mid);
+  document.getElementById('fl-max').textContent = field.fmt(max);
+}
+
+// ============================================================
+//  CANVAS PLOTTING HELPERS
+// ============================================================
+function setupCanvas(canvas) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(10, rect.width), h = Math.max(10, rect.height);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function drawFrame(ctx, w, h, padL, padR, padT, padB) {
+  ctx.strokeStyle = 'rgba(0,229,255,0.10)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(padL, padT, w - padL - padR, h - padT - padB);
+}
+function niceTicks(min, max, count) {
+  const span = max - min || 1;
+  const step0 = span / count;
+  const mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const norm = step0 / mag;
+  let step;
+  if (norm >= 5) step = 5 * mag; else if (norm >= 2) step = 2 * mag; else step = mag;
+  const ticks = [];
+  const start = Math.ceil(min / step) * step;
+  for (let v = start; v <= max + 1e-9; v += step) ticks.push(v);
+  return ticks;
+}
+
+// ============================================================
+//  SPATIAL PROFILES PLOT (selected field along the channel)
+// ============================================================
+function drawSpatial() {
+  const canvas = document.getElementById('plot-spatial');
+  const { ctx, w, h } = setupCanvas(canvas);
+  const padL = 46, padR = 14, padT = 12, padB = 22;
+  const field = activeField();
+  const capEl = document.getElementById('spatial-caption');
+  if (!field) {
+    if (capEl) capEl.textContent = 'Select a field overlay to plot its along-channel profile';
+    ctx.fillStyle = '#546e7a'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('Field overlay is off', w / 2, h / 2);
+    return;
+  }
+  const N = twin.N, arr = field.arr;
+  const range = displayRange(arr, field.minSpan);
+  let min = range.min, max = range.max;
+  const pad = (max - min) * 0.08; min -= pad; max += pad;
+  const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+  const X = i => x0 + (i / (N - 1)) * (x1 - x0);
+  const Y = v => y1 - ((v - min) / (max - min)) * (y1 - y0);
+
+  // grid + y ticks
+  ctx.font = '9px monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (const t of niceTicks(min, max, 4)) {
+    const y = Y(t);
+    ctx.strokeStyle = 'rgba(0,229,255,0.07)';
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.fillStyle = '#546e7a'; ctx.fillText(field.fmt(t), x0 - 5, y);
+  }
+  // area + line colored by colormap gradient (approx via segment stroke)
+  ctx.beginPath();
+  ctx.moveTo(X(0), y1);
+  for (let i = 0; i < N; i++) ctx.lineTo(X(i), Y(arr[i]));
+  ctx.lineTo(X(N - 1), y1); ctx.closePath();
+  const grad = ctx.createLinearGradient(x0, 0, x1, 0);
+  const stops = COLORMAPS[field.map];
+  for (const s of stops) grad.addColorStop(s[0], `rgba(${Math.round(s[1] * 255)},${Math.round(s[2] * 255)},${Math.round(s[3] * 255)},0.25)`);
+  ctx.fillStyle = grad; ctx.fill();
+
+  ctx.lineWidth = 2;
+  for (let i = 0; i < N - 1; i++) {
+    const t = (arr[i] - min) / (max - min);
+    const [r, g, b] = colormap(field.map, t);
+    ctx.strokeStyle = `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)})`;
+    ctx.beginPath(); ctx.moveTo(X(i), Y(arr[i])); ctx.lineTo(X(i + 1), Y(arr[i + 1])); ctx.stroke();
+  }
+  // inlet/outlet markers
+  ctx.fillStyle = '#78909c'; ctx.font = '9px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText('inlet', x0 + 12, y1 + 4);
+  ctx.fillText('outlet', x1 - 14, y1 + 4);
+  drawFrame(ctx, w, h, padL, padR, padT, padB);
+  if (capEl) capEl.textContent = `${field.name} along channel (${field.unit || 'fraction'}) • live`;
+}
+
+// ============================================================
+//  THROUGH-CELL OVERPOTENTIAL PLOT
+// ============================================================
+function drawThroughCell() {
+  const canvas = document.getElementById('plot-throughcell');
+  const { ctx, w, h } = setupCanvas(canvas);
+  const padL = 46, padR = 14, padT = 12, padB = 22;
+  const N = twin.N;
+  let aF = 0, aA = 0, aO = 0, aC = 0;
+  for (let i = 0; i < N; i++) { aF += twin.etaActF[i]; aA += twin.etaActA[i]; aO += twin.etaOhm[i]; aC += twin.etaConc[i]; }
+  aF /= N; aA /= N; aO /= N; aC /= N;
+  // cumulative loss across layer bands (fractions of cell thickness)
+  const bands = [
+    { x0: 0.00, x1: 0.08, label: 'FUEL GAS', loss0: 0, loss1: 0 },
+    { x0: 0.08, x1: 0.30, label: 'FUEL ELEC', loss0: 0, loss1: aF + aC * 0.5 },
+    { x0: 0.30, x1: 0.48, label: 'ELEC.', loss0: aF + aC * 0.5, loss1: aF + aC * 0.5 + aO },
+    { x0: 0.48, x1: 0.70, label: 'AIR ELEC', loss0: aF + aC * 0.5 + aO, loss1: aF + aC * 0.5 + aO + aA + aC * 0.5 },
+    { x0: 0.70, x1: 1.00, label: 'AIR GAS', loss0: aF + aC + aO + aA, loss1: aF + aC + aO + aA },
+  ];
+  const total = aF + aA + aO + aC;
+  const maxLoss = Math.max(0.05, total * 1.15);
+  const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+  const X = f => x0 + f * (x1 - x0);
+  const Y = v => y1 - (v / maxLoss) * (y1 - y0);
+
+  // band backgrounds
+  const bandColors = ['rgba(130,177,255,0.05)', 'rgba(0,230,118,0.07)', 'rgba(255,179,0,0.09)', 'rgba(255,82,82,0.06)', 'rgba(0,229,255,0.04)'];
+  bands.forEach((b, i) => {
+    ctx.fillStyle = bandColors[i];
+    ctx.fillRect(X(b.x0), y0, X(b.x1) - X(b.x0), y1 - y0);
+    ctx.fillStyle = '#546e7a'; ctx.font = '8px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(b.label, (X(b.x0) + X(b.x1)) / 2, y1 + 4);
+  });
+  // grid
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.font = '9px monospace';
+  for (const t of niceTicks(0, maxLoss, 4)) {
+    const y = Y(t);
+    ctx.strokeStyle = 'rgba(0,229,255,0.07)';
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.fillStyle = '#546e7a'; ctx.fillText((t * 1000).toFixed(0), x0 - 5, y);
+  }
+  ctx.save(); ctx.translate(11, (y0 + y1) / 2); ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#546e7a'; ctx.fillText('mV', 0, 0); ctx.restore();
+
+  // cumulative loss staircase
+  ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 2; ctx.beginPath();
+  let started = false;
+  for (const b of bands) {
+    if (!started) { ctx.moveTo(X(b.x0), Y(b.loss0)); started = true; }
+    ctx.lineTo(X(b.x0), Y(b.loss0));
+    ctx.lineTo(X(b.x1), Y(b.loss1));
+  }
+  ctx.stroke();
+  // fill under
+  ctx.lineTo(X(1), y1); ctx.lineTo(X(0), y1); ctx.closePath();
+  ctx.fillStyle = 'rgba(0,229,255,0.08)'; ctx.fill();
+
+  // Nernst & terminal reference (right side text)
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '9px monospace';
+  ctx.fillStyle = '#ffb300';
+  ctx.fillText(`Σ loss ${(total * 1000).toFixed(0)} mV`, x0 + 6, y0 + 4);
+  drawFrame(ctx, w, h, padL, padR, padT, padB);
+}
+
+// ============================================================
+//  TIME-SERIES PLOT
+// ============================================================
+const timeSeries = { t: [], V: [], T: [], max: 720 };
+function pushTimeSeries() {
+  timeSeries.t.push(state.simTime);
+  timeSeries.V.push(twin.Vterm);
+  timeSeries.T.push(twin.TavgC);
+  if (timeSeries.t.length > timeSeries.max) {
+    timeSeries.t.shift(); timeSeries.V.shift(); timeSeries.T.shift();
+  }
+}
+function drawTimeSeries() {
+  const canvas = document.getElementById('plot-timeseries');
+  const { ctx, w, h } = setupCanvas(canvas);
+  const padL = 44, padR = 44, padT = 12, padB = 22;
+  const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+  const n = timeSeries.t.length;
+  if (n < 2) {
+    ctx.fillStyle = '#546e7a'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('Accumulating transient data…', w / 2, h / 2);
+    drawFrame(ctx, w, h, padL, padR, padT, padB);
+    return;
+  }
+  const tMin = timeSeries.t[0], tMax = timeSeries.t[n - 1];
+  let vMin = Infinity, vMax = -Infinity, TMin = Infinity, TMax = -Infinity;
+  for (let i = 0; i < n; i++) {
+    if (timeSeries.V[i] < vMin) vMin = timeSeries.V[i]; if (timeSeries.V[i] > vMax) vMax = timeSeries.V[i];
+    if (timeSeries.T[i] < TMin) TMin = timeSeries.T[i]; if (timeSeries.T[i] > TMax) TMax = timeSeries.T[i];
+  }
+  if (vMax - vMin < 1e-3) { vMax += 0.05; vMin -= 0.05; }
+  if (TMax - TMin < 1e-3) { TMax += 1; TMin -= 1; }
+  const X = t => x0 + ((t - tMin) / Math.max(1e-6, tMax - tMin)) * (x1 - x0);
+  const YV = v => y1 - ((v - vMin) / (vMax - vMin)) * (y1 - y0);
+  const YT = v => y1 - ((v - TMin) / (TMax - TMin)) * (y1 - y0);
+
+  // grid
+  ctx.font = '9px monospace'; ctx.textBaseline = 'middle';
+  ctx.textAlign = 'right';
+  for (const t of niceTicks(vMin, vMax, 4)) {
+    const y = YV(t);
+    ctx.strokeStyle = 'rgba(0,229,255,0.06)'; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.fillStyle = '#ffb300'; ctx.fillText(t.toFixed(2), x0 - 4, y);
+  }
+  ctx.textAlign = 'left';
+  for (const t of niceTicks(TMin, TMax, 4)) {
+    const y = YT(t);
+    ctx.fillStyle = '#ff5252'; ctx.fillText(t.toFixed(0), x1 + 4, y);
+  }
+  // V line (amber)
+  ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let i = 0; i < n; i++) { const x = X(timeSeries.t[i]), y = YV(timeSeries.V[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke();
+  // T line (red)
+  ctx.strokeStyle = '#ff5252'; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let i = 0; i < n; i++) { const x = X(timeSeries.t[i]), y = YT(timeSeries.T[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke();
+  // legend
+  ctx.font = '9px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillStyle = '#ffb300'; ctx.fillText('■ V (V)', x0 + 6, y0 + 3);
+  ctx.fillStyle = '#ff5252'; ctx.fillText('■ T (°C)', x0 + 62, y0 + 3);
+  drawFrame(ctx, w, h, padL, padR, padT, padB);
+}
+
+// ============================================================
+//  IV & POWER CURVE  (reuses the validated solver via snapshot)
+// ============================================================
+function snapshotTwin() {
+  const snap = {};
+  for (const k of Object.keys(twin)) {
+    const v = twin[k];
+    snap[k] = (v instanceof Float64Array) ? v.slice() : v;
+  }
+  return snap;
+}
+function restoreTwin(snap) {
+  for (const k of Object.keys(snap)) twin[k] = snap[k];
+}
+let ivCache = null;
+function computeIVCurve() {
+  const savedCD = state.currentDensity;
+  const savedMode = state.mode;
+  const savedGuess = twin.VtermGuess;
+  const snap = snapshotTwin();
+  if (state.mode === MODE.OCV) state.mode = MODE.SOFC;
+  const pts = [];
+  const STEPS = 30, JMAX = 15000;
+  let guess = null;
+  for (let k = 0; k <= STEPS; k++) {
+    const cd = (k / STEPS) * JMAX;
+    state.currentDensity = cd;
+    twin.VtermGuess = guess;
+    solveElectrical();
+    guess = twin.Vterm;
+    pts.push({ j: cd, V: twin.Vterm, P: (twin.Itotal / GEO.area) * twin.Vterm / 1000 });
+  }
+  state.currentDensity = savedCD;
+  state.mode = savedMode;
+  twin.VtermGuess = savedGuess;
+  restoreTwin(snap);
+  return pts;
+}
+function drawIV() {
+  const canvas = document.getElementById('plot-iv');
+  const { ctx, w, h } = setupCanvas(canvas);
+  const padL = 46, padR = 46, padT = 12, padB = 24;
+  if (!ivCache) ivCache = computeIVCurve();
+  const pts = ivCache;
+  const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+  const jMax = 15000;
+  let vMax = 0, pMax = 0;
+  for (const p of pts) { if (p.V > vMax) vMax = p.V; if (p.P > pMax) pMax = p.P; }
+  vMax = Math.max(1.0, vMax * 1.1); pMax = Math.max(0.5, pMax * 1.15);
+  const X = j => x0 + (j / jMax) * (x1 - x0);
+  const YV = v => y1 - (v / vMax) * (y1 - y0);
+  const YP = p => y1 - (p / pMax) * (y1 - y0);
+
+  ctx.font = '9px monospace'; ctx.textBaseline = 'middle';
+  ctx.textAlign = 'right';
+  for (const t of niceTicks(0, vMax, 4)) {
+    const y = YV(t);
+    ctx.strokeStyle = 'rgba(0,229,255,0.06)'; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.fillStyle = '#ffb300'; ctx.fillText(t.toFixed(1), x0 - 4, y);
+  }
+  ctx.textAlign = 'left';
+  for (const t of niceTicks(0, pMax, 4)) {
+    ctx.fillStyle = '#00e676'; ctx.fillText(t.toFixed(1), x1 + 4, YP(t));
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = '#546e7a';
+  for (const t of niceTicks(0, jMax, 5)) ctx.fillText((t / 1000).toFixed(0) + 'k', X(t), y1 + 4);
+
+  // V curve (amber)
+  ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 2; ctx.beginPath();
+  pts.forEach((p, i) => { const x = X(p.j), y = YV(p.V); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.stroke();
+  // P curve (green)
+  ctx.strokeStyle = '#00e676'; ctx.lineWidth = 2; ctx.beginPath();
+  pts.forEach((p, i) => { const x = X(p.j), y = YP(p.P); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.stroke();
+  // operating point marker
+  const opJ = state.currentDensity;
+  const opV = twin.Vterm;
+  ctx.fillStyle = '#00e5ff';
+  ctx.beginPath(); ctx.arc(X(opJ), YV(opV), 4, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,229,255,0.4)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(X(opJ), y0); ctx.lineTo(X(opJ), y1); ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '9px monospace';
+  ctx.fillStyle = '#ffb300'; ctx.fillText('■ V (V)', x0 + 6, y0 + 3);
+  ctx.fillStyle = '#00e676'; ctx.fillText('■ P (kW/m²)', x0 + 62, y0 + 3);
+  drawFrame(ctx, w, h, padL, padR, padT, padB);
+}
+
+// ============================================================
+//  DOCK TAB MANAGEMENT + DASHBOARD UPDATE
+// ============================================================
+let activeDock = 'spatial';
+function showDock(name) {
+  activeDock = name;
+  document.querySelectorAll('.dock-tab').forEach(t => t.classList.toggle('active', t.dataset.dock === name));
+  document.querySelectorAll('.dock-page').forEach(p => p.classList.toggle('active', p.id === 'dock-' + name));
+  if (name === 'iv') { ivCache = computeIVCurve(); }
+  updateActivePlot();
+}
+function updateActivePlot() {
+  if (activeDock === 'spatial') drawSpatial();
+  else if (activeDock === 'throughcell') drawThroughCell();
+  else if (activeDock === 'timeseries') drawTimeSeries();
+  else if (activeDock === 'iv') drawIV();
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ============================================================
+//  MODE SWITCHING
+// ============================================================
+const MODE_LABEL = {
+  sofc: ['SOFC — Power Generation', 'mode-sofc'],
+  soec: ['SOEC — Electrolysis', 'mode-soec'],
+  ocv: ['OCV — Open Circuit', 'mode-ocv'],
+};
+function updateModeUI() {
+  for (const m of ['sofc', 'soec', 'ocv']) {
+    const btn = document.getElementById('btn-' + m);
+    if (btn) btn.className = 'mode-btn' + (state.mode === m ? ' active-' + m : '');
+  }
+  const label = document.getElementById('mode-label');
+  const [text, cls] = MODE_LABEL[state.mode];
+  label.textContent = text;
+  label.className = cls;
+}
+function applyMode(mode) {
+  state.mode = mode;
+  twin.VtermGuess = null;
+  updateModeUI();
+  solveElectrical();
+  refreshVisuals();
+  ivCache = null;
+}
+function requestModeChange(mode) {
+  if (mode === state.mode) return;
+  const poweredSwitch = (state.mode === MODE.SOFC && mode === MODE.SOEC) || (state.mode === MODE.SOEC && mode === MODE.SOFC);
+  if (poweredSwitch && predictEnabled()) {
+    const toSOEC = mode === MODE.SOEC;
+    showPredict({
+      question: toSOEC
+        ? 'Switching SOFC → SOEC at the same current & inlet composition. What happens to the terminal voltage?'
+        : 'Switching SOEC → SOFC at the same current & inlet composition. What happens to the terminal voltage?',
+      options: toSOEC ? [
+        { text: 'It drops below the Nernst potential', correct: false },
+        { text: 'It rises above the Nernst potential', correct: true },
+        { text: 'It stays exactly the same', correct: false },
+      ] : [
+        { text: 'It rises above the Nernst potential', correct: false },
+        { text: 'It drops below the Nernst potential', correct: true },
+        { text: 'It stays exactly the same', correct: false },
+      ],
+      explain: 'The Nernst equation and its sign are invariant — the cell does not "flip" its Nernst potential. What changes is the bookkeeping: in SOEC the overpotentials add to the Nernst potential (terminal V rises above it); in SOFC they subtract (terminal V falls below it). The Nernst value itself can differ only because the solver recomputes mode-specific average composition.',
+      onReveal: () => applyMode(mode),
+    });
+  } else {
+    applyMode(mode);
+  }
+}
+
+// ============================================================
+//  PREDICT-THEN-REVEAL CARDS
+// ============================================================
+const PREDICT_KEY = 'socview-twin-predict-v1';
+function predictEnabled() {
+  try { return localStorage.getItem(PREDICT_KEY) !== 'off'; } catch (e) { return true; }
+}
+function setPredictEnabled(on) {
+  try { localStorage.setItem(PREDICT_KEY, on ? 'on' : 'off'); } catch (e) {}
+}
+let predictRevealFn = null;
+function showPredict(cfg) {
+  const overlay = document.getElementById('predict-overlay');
+  const card = document.getElementById('predict-card');
+  predictRevealFn = cfg.onReveal || null;
+  card.innerHTML = `
+    <h3>◆ Predict before you reveal</h3>
+    <div class="predict-q">${cfg.question}</div>
+    <div id="predict-options"></div>
+    <div class="feedback-box" id="predict-feedback"></div>
+    <div class="predict-actions">
+      <button class="action-btn" id="predict-continue" style="display:none;flex:1;">Continue →</button>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:10px;color:var(--text-faint);cursor:pointer;">
+      <input type="checkbox" id="predict-disable"> Don't show prediction prompts again
+    </label>`;
+  const optWrap = card.querySelector('#predict-options');
+  cfg.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'predict-option';
+    btn.textContent = opt.text;
+    btn.addEventListener('click', () => {
+      if (card.dataset.answered) return;
+      card.dataset.answered = '1';
+      card.querySelectorAll('.predict-option').forEach((b, i) => {
+        if (cfg.options[i].correct) b.classList.add('correct');
+        else if (i === idx) b.classList.add('wrong');
+        b.disabled = true;
+      });
+      const fb = card.querySelector('#predict-feedback');
+      const correct = opt.correct;
+      fb.className = 'feedback-box show ' + (correct ? 'good' : 'bad');
+      fb.innerHTML = `<b>${correct ? '✓ Correct.' : '✗ Not quite.'}</b> ${cfg.explain}`;
+      card.querySelector('#predict-continue').style.display = 'block';
+    });
+    optWrap.appendChild(btn);
+  });
+  card.querySelector('#predict-continue').addEventListener('click', closePredict);
+  card.querySelector('#predict-disable').addEventListener('change', (e) => setPredictEnabled(!e.target.checked));
+  delete card.dataset.answered;
+  overlay.classList.add('open');
+}
+function closePredict() {
+  document.getElementById('predict-overlay').classList.remove('open');
+  const fn = predictRevealFn;
+  predictRevealFn = null;
+  if (fn) fn();
+}
+
+// ============================================================
+//  CONTROL BINDINGS
+// ============================================================
+function refreshVisuals() {
+  updateRibbon();
+  updateGauges();
+  updateActivePlot();
+  document.getElementById('sim-time').textContent = state.simTime.toFixed(1);
+}
+function onControlChanged(recompute = true) {
+  if (recompute) solveElectrical();
+  ivCache = null;
+  refreshVisuals();
+}
+
+function bindSlider(id, valId, key, fmt, onInput) {
+  const slider = document.getElementById(id);
+  const val = document.getElementById(valId);
+  const update = () => {
+    const v = Number(slider.value);
+    if (onInput) onInput(v); else state[key] = v;
+    if (val) val.textContent = fmt(v);
+    onControlChanged(true);
+  };
+  slider.addEventListener('input', update);
+  if (val) val.textContent = fmt(Number(slider.value));
+}
+
+bindSlider('current-slider', 'current-val', 'currentDensity', v => v.toFixed(0) + ' A/m²');
+bindSlider('temp-slider', 'temp-val', 'inletTempC', v => v.toFixed(0) + ' °C');
+bindSlider('fuel-flow-slider', 'fuel-flow-val', 'fuelFlowMlMin', v => v.toFixed(0) + ' ml/min');
+bindSlider('h2-frac-slider', 'h2-frac-val', null, v => (v / 100).toFixed(2), v => { state.h2FracIn = v / 100; });
+bindSlider('air-flow-slider', 'air-flow-val', 'airFlowMlMin', v => v.toFixed(0) + ' ml/min');
+
+document.getElementById('btn-sofc').addEventListener('click', () => requestModeChange(MODE.SOFC));
+document.getElementById('btn-soec').addEventListener('click', () => requestModeChange(MODE.SOEC));
+document.getElementById('btn-ocv').addEventListener('click', () => requestModeChange(MODE.OCV));
+
+// Field selector
+document.querySelectorAll('#field-selector .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#field-selector .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.field = btn.dataset.field;
+    updateRibbon();
+    updateActivePlot();
+  });
+});
+
+// Sim controls
+const btnPlay = document.getElementById('btn-play');
+function updatePlayUI() {
+  btnPlay.textContent = state.running ? '❚❚ Pause' : '▶ Run';
+  btnPlay.classList.toggle('paused', !state.running);
+  const ts = document.getElementById('twin-status');
+  ts.classList.toggle('synced', state.running);
+  ts.classList.toggle('paused', !state.running);
+  document.getElementById('twin-status-text').textContent = state.running ? 'Twin Synced' : 'Twin Paused';
+}
+btnPlay.addEventListener('click', () => { state.running = !state.running; updatePlayUI(); });
+document.getElementById('btn-step').addEventListener('click', () => {
+  state.running = false; updatePlayUI();
+  simStep(0.5);
+  refreshVisuals();
+});
+document.getElementById('btn-reset').addEventListener('click', () => {
+  state.simTime = 0;
+  resetThermal();
+  timeSeries.t.length = 0; timeSeries.V.length = 0; timeSeries.T.length = 0;
+  twin.VtermGuess = null;
+  solveElectrical();
+  refreshVisuals();
+  showToast('Twin reset to inlet conditions');
+});
+bindSlider('sim-speed-slider', 'sim-speed-val', null, v => (v / 100).toFixed(1) + '×', v => { state.simSpeed = v / 100; });
+
+// Dock tabs
+document.querySelectorAll('.dock-tab').forEach(tab => {
+  tab.addEventListener('click', () => showDock(tab.dataset.dock));
+});
+
+// ============================================================
+//  SCENARIO PRESETS
+// ============================================================
+function setSlider(id, valId, value, fmt) {
+  const s = document.getElementById(id);
+  s.value = value;
+  const v = document.getElementById(valId);
+  if (v) v.textContent = fmt(Number(value));
+}
+const SCENARIOS = {
+  'load-step': () => {
+    const apply = () => {
+      setSlider('current-slider', 'current-val', 11000, v => v.toFixed(0) + ' A/m²');
+      state.currentDensity = 11000;
+      onControlChanged(true);
+      showToast('Load step applied — watch voltage sag & temperature rise');
+    };
+    if (predictEnabled()) {
+      showPredict({
+        question: 'A load step raises current density from 5,000 to 11,000 A/m² (SOFC). Predict the immediate effect on terminal voltage and average temperature.',
+        options: [
+          { text: 'Voltage rises, temperature falls', correct: false },
+          { text: 'Voltage falls, temperature rises', correct: true },
+          { text: 'Both stay constant', correct: false },
+        ],
+        explain: 'Higher current density increases every overpotential, so terminal voltage sags. The larger current also releases more irreversible heat (I·(V_tn − V)), so the cell warms up over the following seconds — a coupled electro-thermal transient.',
+        onReveal: apply,
+      });
+    } else apply();
+  },
+  'fuel-starve': () => {
+    setSlider('fuel-flow-slider', 'fuel-flow-val', 180, v => v.toFixed(0) + ' ml/min');
+    setSlider('current-slider', 'current-val', 9000, v => v.toFixed(0) + ' A/m²');
+    state.fuelFlowMlMin = 180; state.currentDensity = 9000;
+    onControlChanged(true);
+    showToast('Fuel starvation — watch utilization & concentration loss climb');
+  },
+  'thermal-surge': () => {
+    setSlider('temp-slider', 'temp-val', 940, v => v.toFixed(0) + ' °C');
+    setSlider('current-slider', 'current-val', 12000, v => v.toFixed(0) + ' A/m²');
+    state.inletTempC = 940; state.currentDensity = 12000;
+    onControlChanged(true);
+    showToast('Thermal surge — high inlet T & high load');
+  },
+  'soec-switch': () => {
+    setSlider('current-slider', 'current-val', 6000, v => v.toFixed(0) + ' A/m²');
+    state.currentDensity = 6000;
+    requestModeChange(MODE.SOEC);
+    showToast('Switching to electrolysis mode');
+  },
+};
+document.querySelectorAll('.scenario-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const fn = SCENARIOS[btn.dataset.scenario];
+    if (fn) fn();
+  });
+});
+
+// ============================================================
+//  LAB MODAL MANAGEMENT
+// ============================================================
+function openLab(page) {
+  document.getElementById('lab-modal').classList.add('open');
+  showLabPage(page || 'contrast');
+}
+function closeLab() {
+  document.getElementById('lab-modal').classList.remove('open');
+}
+function showLabPage(page) {
+  document.querySelectorAll('.lab-tab').forEach(t => t.classList.toggle('active', t.dataset.lab === page));
+  document.querySelectorAll('.lab-page').forEach(p => p.classList.toggle('active', p.id === 'lab-' + page));
+  if (page === 'contrast') renderContrast();
+  else if (page === 'missions') renderMissions();
+  else if (page === 'equations') renderEquations();
+  else if (page === 'limits') renderLimits();
+}
+document.getElementById('lab-close').addEventListener('click', closeLab);
+document.getElementById('lab-modal').addEventListener('click', (e) => { if (e.target.id === 'lab-modal') closeLab(); });
+document.querySelectorAll('.lab-tab').forEach(t => t.addEventListener('click', () => showLabPage(t.dataset.lab)));
+document.getElementById('btn-contrast').addEventListener('click', () => openLab('contrast'));
+document.getElementById('btn-missions').addEventListener('click', () => openLab('missions'));
+document.getElementById('btn-equations').addEventListener('click', () => openLab('equations'));
+document.getElementById('btn-export').addEventListener('click', exportState);
+
+// Keyboard
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === '1') requestModeChange(MODE.SOFC);
+  else if (e.key === '2') requestModeChange(MODE.SOEC);
+  else if (e.key === '3') requestModeChange(MODE.OCV);
+  else if (e.key === ' ') { e.preventDefault(); state.running = !state.running; updatePlayUI(); }
+  else if (e.key === 'Escape') { closeLab(); document.getElementById('predict-overlay').classList.remove('open'); }
+});
+
+// ============================================================
+//  HELPERS: solve a mode/current without disturbing live twin
+// ============================================================
+function solveModeSnapshot(mode, cd) {
+  const savedMode = state.mode, savedCD = state.currentDensity, savedGuess = twin.VtermGuess;
+  const snap = snapshotTwin();
+  state.mode = mode; state.currentDensity = cd; twin.VtermGuess = null;
+  solveElectrical();
+  const res = {
+    nernstIn: twin.E[0], nernstOut: twin.E[twin.N - 1], Vterm: twin.Vterm,
+    Itotal: twin.Itotal, util: twin.util, xH2out: twin.xH2[twin.N - 1],
+    eff: twin.efficiency, h2Rate: twin.h2RateMlMin, TavgC: twin.TavgC,
+  };
+  state.mode = savedMode; state.currentDensity = savedCD; twin.VtermGuess = savedGuess;
+  restoreTwin(snap);
+  return res;
+}
+function downloadFile(name, content, type = 'text/plain') {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ============================================================
+//  CONTRAST LAB — canonical SOFC/SOEC sign-vs-value experiment
+// ============================================================
+let contrastState = { selected: new Set(), checked: false };
+const CONTRAST_ITEMS = [
+  { id: 'c1', text: 'The Nernst equation keeps the same form and sign in both modes.', correct: true,
+    why: 'Correct — the Nernst equation is invariant. Switching mode does not flip its sign.' },
+  { id: 'c2', text: 'In SOFC the terminal voltage sits below the Nernst potential; in SOEC it sits above.', correct: true,
+    why: 'Correct — overpotentials subtract in SOFC and add in SOEC. This is bookkeeping, not a sign flip of Nernst.' },
+  { id: 'c3', text: 'The Nernst potential flips sign when switching to SOEC.', correct: false,
+    why: 'Incorrect — a sign flip of the Nernst potential is a misconception. The equation and its sign are invariant.' },
+  { id: 'c4', text: 'Current density becomes negative in SOEC.', correct: false,
+    why: 'Incorrect — current density is treated as a magnitude; the operating mode is stored separately.' },
+  { id: 'c5', text: 'At matched inlet composition and temperature, the inlet Nernst potential is the same in both modes.', correct: true,
+    why: 'Correct — the inlet Nernst value depends only on inlet composition and temperature, which are matched. Downstream values can differ because composition evolves differently.' },
+];
+function renderContrast() {
+  const el = document.getElementById('lab-contrast');
+  const cd = Math.max(1000, state.currentDensity);
+  const sofc = solveModeSnapshot(MODE.SOFC, cd);
+  const soec = solveModeSnapshot(MODE.SOEC, cd);
+  const stat = (label, a, b, fmt) => `
+    <div class="contrast-stat"><span>${label}</span><b>${fmt(a)}</b></div>`;
+  el.innerHTML = `
+    <p style="font-size:12px;color:var(--text-dim);line-height:1.6;margin-bottom:6px;">
+      Both modes are solved at <b style="color:var(--cyan)">matched inlet composition and current density (${cd.toFixed(0)} A/m²)</b>.
+      Compare the columns, then complete the checklist. The point: <b>Nernst sign invariance is not value invariance.</b>
+    </p>
+    <div class="contrast-grid">
+      <div class="contrast-col sofc">
+        <h3>SOFC — Power</h3>
+        ${stat('Nernst (inlet)', sofc.nernstIn, null, v => v.toFixed(3) + ' V')}
+        ${stat('Nernst (outlet)', sofc.nernstOut, null, v => v.toFixed(3) + ' V')}
+        ${stat('Terminal V', sofc.Vterm, null, v => v.toFixed(3) + ' V')}
+        ${stat('Fuel utilization', sofc.util, null, v => (v * 100).toFixed(0) + ' %')}
+        ${stat('H₂ consumed', sofc.h2Rate, null, v => v.toFixed(0) + ' ml/min')}
+      </div>
+      <div class="contrast-col soec">
+        <h3>SOEC — Electrolysis</h3>
+        ${stat('Nernst (inlet)', soec.nernstIn, null, v => v.toFixed(3) + ' V')}
+        ${stat('Nernst (outlet)', soec.nernstOut, null, v => v.toFixed(3) + ' V')}
+        ${stat('Terminal V', soec.Vterm, null, v => v.toFixed(3) + ' V')}
+        ${stat('Steam conversion', soec.util, null, v => (v * 100).toFixed(0) + ' %')}
+        ${stat('H₂ produced', soec.h2Rate, null, v => v.toFixed(0) + ' ml/min')}
+      </div>
+    </div>
+    <div class="section-label" style="margin-top:6px;">Checklist — select every true statement, then check</div>
+    <div class="checklist" id="contrast-checklist"></div>
+    <div class="feedback-box" id="contrast-feedback"></div>
+    <div class="action-row"><button class="action-btn" id="contrast-check" style="flex:1;">Check answers</button>
+    <button class="action-btn violet" id="contrast-reset" style="flex:1;">Reset</button></div>`;
+  const list = el.querySelector('#contrast-checklist');
+  CONTRAST_ITEMS.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'check-item';
+    div.dataset.id = item.id;
+    div.innerHTML = `<div class="check-box"></div><div>${item.text}</div>`;
+    div.addEventListener('click', () => {
+      if (contrastState.checked) return;
+      div.classList.toggle('selected');
+      if (div.classList.contains('selected')) contrastState.selected.add(item.id);
+      else contrastState.selected.delete(item.id);
+    });
+    list.appendChild(div);
+  });
+  el.querySelector('#contrast-check').addEventListener('click', () => {
+    contrastState.checked = true;
+    let allCorrect = true;
+    el.querySelectorAll('.check-item').forEach(div => {
+      const item = CONTRAST_ITEMS.find(i => i.id === div.dataset.id);
+      const chosen = contrastState.selected.has(item.id);
+      div.classList.remove('selected');
+      if (item.correct && chosen) div.classList.add('correct');
+      else if (!item.correct && chosen) { div.classList.add('wrong'); allCorrect = false; }
+      else if (item.correct && !chosen) { div.classList.add('wrong'); allCorrect = false; }
+      const box = div.querySelector('.check-box');
+      box.textContent = (item.correct && chosen) ? '✓' : ((!item.correct && chosen) ? '✗' : (item.correct ? '○' : ''));
+    });
+    const fb = el.querySelector('#contrast-feedback');
+    fb.className = 'feedback-box show ' + (allCorrect ? 'good' : 'bad');
+    fb.innerHTML = allCorrect
+      ? '<b>✓ Fully correct.</b> You separated Nernst sign invariance from value variance and terminal-voltage bookkeeping.'
+      : '<b>Review the highlighted items.</b> ' + CONTRAST_ITEMS.filter(i => (contrastState.selected.has(i.id)) !== i.correct).map(i => i.why).join(' ');
+  });
+  el.querySelector('#contrast-reset').addEventListener('click', () => {
+    contrastState = { selected: new Set(), checked: false };
+    renderContrast();
+  });
+}
+
+// ============================================================
+//  REASONING-GATED MISSIONS
+// ============================================================
+const MISSIONS_KEY = 'socview-twin-missions-v1';
+let completedMissions = new Set();
+try { const s = JSON.parse(localStorage.getItem(MISSIONS_KEY) || '[]'); if (Array.isArray(s)) completedMissions = new Set(s); } catch (e) {}
+function saveMissions() {
+  try { localStorage.setItem(MISSIONS_KEY, JSON.stringify([...completedMissions])); } catch (e) {}
+}
+const MISSIONS = [
+  {
+    id: 'm-gradient', title: 'Read the gradient', xp: 100,
+    desc: 'In SOFC the fuel is consumed as it travels along the channel. Observe the H₂ field overlay, then explain the current distribution.',
+    scenario: () => { applyMode(MODE.SOFC); setSlider('current-slider', 'current-val', 7000, v => v.toFixed(0) + ' A/m²'); state.currentDensity = 7000; onControlChanged(true); },
+    scenarioLabel: 'Load SOFC @ 7 kA/m²',
+    question: 'Why does the local current density decrease toward the fuel outlet?',
+    options: [
+      { text: 'Because the local Nernst potential falls as H₂ is depleted, so less driving voltage remains at fixed terminal voltage', correct: true },
+      { text: 'Because the temperature drops toward the outlet', correct: false },
+      { text: 'Because electrons flow the other way near the outlet', correct: false },
+    ],
+    explain: 'As H₂ is consumed, the local Nernst potential drops along the channel. With a single equipotential terminal voltage, the driving voltage (E − V) shrinks toward the outlet, so local current density falls — a real spatial effect the 0D model cannot show.',
+  },
+  {
+    id: 'm-dominant', title: 'Dominant loss at high load', xp: 150,
+    desc: 'Starve the cell of fuel so it reaches its limiting current, then identify which overpotential grows fastest and collapses the voltage.',
+    scenario: () => { applyMode(MODE.SOFC); setSlider('current-slider', 'current-val', 8000, v => v.toFixed(0) + ' A/m²'); setSlider('fuel-flow-slider', 'fuel-flow-val', 200, v => v.toFixed(0) + ' ml/min'); state.currentDensity = 8000; state.fuelFlowMlMin = 200; onControlChanged(true); },
+    scenarioLabel: 'At the limiting current',
+    question: 'Near the flow-dependent limiting current, which loss term dominates the voltage collapse?',
+    options: [
+      { text: 'Ohmic loss through the electrolyte', correct: false },
+      { text: 'Concentration overpotential as reactant is depleted', correct: true },
+      { text: 'Air-electrode activation', correct: false },
+    ],
+    explain: 'As current approaches the limiting current set by fuel supply, the concentration term −(RT/nF)·ln(1 − j/j_lim) grows sharply and dominates the collapse. Watch the “Dominant loss” gauge and the through-cell plot.',
+  },
+  {
+    id: 'm-thermal', title: 'Which way does the heat flow?', xp: 150,
+    desc: 'Run a loaded SOFC and watch the temperature field evolve from the inlet condition.',
+    scenario: () => { applyMode(MODE.SOFC); setSlider('current-slider', 'current-val', 10000, v => v.toFixed(0) + ' A/m²'); state.currentDensity = 10000; onControlChanged(true); },
+    scenarioLabel: 'Load SOFC @ 10 kA/m²',
+    question: 'A loaded SOFC sits below the thermoneutral voltage (1.25 V). What happens to its temperature over time, and why?',
+    options: [
+      { text: 'It cools, because the reaction is endothermic', correct: false },
+      { text: 'It warms, because I·(V_tn − V) > 0 releases net heat that the gas stream must carry away', correct: true },
+      { text: 'It stays exactly at the inlet temperature', correct: false },
+    ],
+    explain: 'Below the thermoneutral voltage the cell releases net heat Q = I·(V_tn − V) > 0. The solid warms until convection to the gas stream and ambient loss balance the generation — producing a spatial temperature gradient along the channel.',
+  },
+  {
+    id: 'm-soec-tn', title: 'Thermoneutral electrolysis', xp: 200,
+    desc: 'In SOEC the heat balance depends on where the terminal voltage sits relative to 1.25 V.',
+    scenario: () => { applyMode(MODE.SOEC); setSlider('current-slider', 'current-val', 4000, v => v.toFixed(0) + ' A/m²'); state.currentDensity = 4000; onControlChanged(true); },
+    scenarioLabel: 'Load SOEC @ 4 kA/m²',
+    question: 'If an SOEC is operated so its terminal voltage is below the thermoneutral voltage, the cell…',
+    options: [
+      { text: 'absorbs heat (endothermic) — the electrical input is less than the reaction enthalpy', correct: true },
+      { text: 'releases heat (exothermic)', correct: false },
+      { text: 'always stays isothermal', correct: false },
+    ],
+    explain: 'For SOEC, net heat = I·(V − V_tn). Below V_tn this is negative: the cell absorbs heat and cools (endothermic operation). Above V_tn it releases heat. Near V_tn the balance is ~zero — which is why the default SOEC point barely changes temperature.',
+  },
+  {
+    id: 'm-starve', title: 'Diagnose the starvation', xp: 200,
+    desc: 'A fuel-starvation event collapses the voltage. Choose the correct diagnosis and corrective action.',
+    scenario: () => { applyMode(MODE.SOFC); setSlider('fuel-flow-slider', 'fuel-flow-val', 160, v => v.toFixed(0) + ' ml/min'); setSlider('current-slider', 'current-val', 9000, v => v.toFixed(0) + ' A/m²'); state.fuelFlowMlMin = 160; state.currentDensity = 9000; onControlChanged(true); },
+    scenarioLabel: 'Trigger fuel starvation',
+    question: 'The voltage has collapsed at high utilization. What is the best corrective action through the available controls?',
+    options: [
+      { text: 'Raise the inlet temperature only', correct: false },
+      { text: 'Increase fuel flow and/or reduce current density to lower utilization', correct: true },
+      { text: 'Switch to OCV and leave it there', correct: false },
+    ],
+    explain: 'The collapse is a fuel-depletion (concentration) limit: utilization is too high for the supplied flow. The correct response is to increase fuel flow and/or reduce current so utilization returns to a sustainable range — using only the existing controls.',
+  },
+];
+function renderMissions() {
+  const el = document.getElementById('lab-missions');
+  const totalXP = MISSIONS.filter(m => completedMissions.has(m.id)).reduce((s, m) => s + m.xp, 0);
+  const maxXP = MISSIONS.reduce((s, m) => s + m.xp, 0);
+  el.innerHTML = `
+    <p style="font-size:12px;color:var(--text-dim);line-height:1.6;margin-bottom:12px;">
+      Reasoning-gated challenges tied to the live twin. Load a scenario, inspect the fields and gauges, then commit to an explanation.
+      XP is awarded only for the reasoning, not the guess. Progress is stored only in this browser.
+      <b style="color:var(--amber);float:right;">${totalXP} / ${maxXP} XP</b>
+    </p>
+    <div id="mission-list"></div>`;
+  const list = el.querySelector('#mission-list');
+  MISSIONS.forEach(m => {
+    const done = completedMissions.has(m.id);
+    const card = document.createElement('div');
+    card.className = 'mission-card' + (done ? ' done' : '');
+    card.innerHTML = `
+      <div class="mission-head"><h4>${m.title}</h4><span class="mission-xp">${done ? '✓ ' : ''}${m.xp} XP</span></div>
+      <div class="mission-desc">${m.desc}</div>
+      <div class="action-row" style="margin:8px 0;"><button class="action-btn violet" data-sc="${m.id}" style="flex:1;font-size:10px;">${m.scenarioLabel}</button></div>
+      <div class="mission-desc" style="color:var(--text);"><b>Q:</b> ${m.question}</div>
+      <div data-opts="${m.id}"></div>
+      <div class="feedback-box" data-fb="${m.id}"></div>`;
+    list.appendChild(card);
+    card.querySelector(`[data-sc="${m.id}"]`).addEventListener('click', () => { m.scenario(); showToast('Scenario loaded — inspect the twin, then answer'); });
+    const optWrap = card.querySelector(`[data-opts="${m.id}"]`);
+    m.options.forEach((opt, idx) => {
+      const b = document.createElement('button');
+      b.className = 'predict-option';
+      b.style.marginBottom = '6px';
+      b.textContent = opt.text;
+      b.addEventListener('click', () => {
+        if (completedMissions.has(m.id)) return;
+        const fb = card.querySelector(`[data-fb="${m.id}"]`);
+        if (opt.correct) {
+          completedMissions.add(m.id); saveMissions();
+          b.classList.add('correct');
+          optWrap.querySelectorAll('button').forEach(x => x.disabled = true);
+          card.classList.add('done');
+          card.querySelector('.mission-xp').textContent = '✓ ' + m.xp + ' XP';
+          fb.className = 'feedback-box show good';
+          fb.innerHTML = '<b>✓ Correct.</b> ' + m.explain;
+          const totalXP2 = MISSIONS.filter(x => completedMissions.has(x.id)).reduce((s, x) => s + x.xp, 0);
+          showToast(`Mission complete — +${m.xp} XP (${totalXP2} total)`);
+        } else {
+          b.classList.add('wrong'); b.disabled = true;
+          fb.className = 'feedback-box show bad';
+          fb.innerHTML = '<b>Not quite.</b> Re-examine the fields, gauges and through-cell plot, then try another option.';
+        }
+      });
+      optWrap.appendChild(b);
+    });
+    if (done) {
+      optWrap.querySelectorAll('button').forEach(x => x.disabled = true);
+      const fb = card.querySelector(`[data-fb="${m.id}"]`);
+      fb.className = 'feedback-box show good';
+      fb.innerHTML = '<b>✓ Completed.</b> ' + m.explain;
+    }
+  });
+}
+
+// ============================================================
+//  EQUATIONS (live values)
+// ============================================================
+function renderEquations() {
+  const el = document.getElementById('lab-equations');
+  const N = twin.N;
+  let aF = 0, aA = 0, aO = 0, aC = 0;
+  for (let i = 0; i < N; i++) { aF += twin.etaActF[i]; aA += twin.etaActA[i]; aO += twin.etaOhm[i]; aC += twin.etaConc[i]; }
+  aF /= N; aA /= N; aO /= N; aC /= N;
+  const modeSign = state.mode === MODE.SOFC ? 1 : state.mode === MODE.SOEC ? -1 : 0;
+  const Qnet = modeSign * twin.Itotal * (V_TN - twin.Vterm);
+  const block = (name, formula, live, note) => `
+    <div class="eq-block"><div class="eq-name">${name}</div>
+    <div class="eq-formula">${formula}</div>
+    <div class="eq-live">${live}</div>
+    ${note ? `<div class="eq-note">${note}</div>` : ''}</div>`;
+  el.innerHTML = `
+    <p style="font-size:12px;color:var(--text-dim);line-height:1.6;margin-bottom:12px;">
+      Reduced-order, spatially-resolved teaching model. Live values from the current operating point (segment-averaged where noted).
+    </p>
+    ${block('Nernst potential (local)', 'E = E₀ + (RT/nF)·ln( x_H₂ · x_O₂^½ / x_H₂O )',
+      `inlet ${twin.E[0].toFixed(3)} V • outlet ${twin.E[N - 1].toFixed(3)} V`,
+      'Evaluated per segment from local composition; E₀ = 1.0 V (teaching reference).')}
+    ${block('Butler–Volmer (closed form, α = 0.5)', 'j = 2·j₀·sinh(F·η / RT)  ⇔  η = (RT/F)·asinh(j / 2j₀)',
+      `η_fuel ≈ ${(aF * 1000).toFixed(1)} mV • η_air ≈ ${(aA * 1000).toFixed(1)} mV`,
+      'Activation overpotentials with Arrhenius exchange current densities j₀(T).')}
+    ${block('Ohmic loss', 'η_ohm = j · ASR(T)', `≈ ${(aO * 1000).toFixed(1)} mV (avg)`,
+      'Area-specific resistance with Arrhenius temperature dependence.')}
+    ${block('Concentration loss', 'η_conc = −(RT/nF)·ln(1 − j / j_lim)',
+      `≈ ${(aC * 1000).toFixed(1)} mV (avg) • j_lim = ${twin.jLim.toFixed(0)} A/m²`,
+      'Flow-dependent limiting current; grows sharply near fuel depletion.')}
+    ${block('Terminal voltage', 'V = E − Ση (SOFC)   •   V = E + Ση (SOEC)',
+      `V = ${twin.Vterm.toFixed(3)} V • I = ${twin.Itotal.toFixed(2)} A`,
+      'Single equipotential terminal voltage drives all segments.')}
+    ${block('Thermoneutral heat (extension)', 'Q = ± I·(V_tn − V)', `Q_net ≈ ${Qnet.toFixed(2)} W`,
+      'ILLUSTRATIVE extension. V_tn = 1.25 V (LHV). + SOFC / − SOEC sign convention.')}
+    ${block('Utilization & efficiency', 'U = I / (2F·Ṅ_fuel·x)   •   η = V/V_tn (SOFC), V_tn/V (SOEC)',
+      `U = ${(twin.util * 100).toFixed(0)} % • η = ${(twin.efficiency * 100).toFixed(0)} %`,
+      'Utilization is computed from current and flow — never a direct input.')}`;
+}
+
+// ============================================================
+//  MODEL SCOPE / LIMITS
+// ============================================================
+function renderLimits() {
+  const el = document.getElementById('lab-limits');
+  el.innerHTML = `
+    <div class="eq-block"><div class="eq-name">What this digital twin computes</div>
+      <div class="eq-note" style="font-size:11px;line-height:1.7;">
+      • A <b>1D spatially-resolved</b> along-channel electrochemical model: local Nernst potential, current distribution, and H₂/H₂O/O₂ composition that evolve as fuel is consumed (SOFC) or produced (SOEC).<br>
+      • A single equipotential terminal voltage solved by secant iteration to match the target current.<br>
+      • Closed-form Butler–Volmer activation (α = 0.5), Arrhenius kinetics and ohmic terms, and a flow-dependent concentration limit.<br>
+      • A <b>coupled transient thermal field</b> (one solid node per segment) with axial conduction, convection to a marching gas stream, and ambient loss.<br>
+      • Live IV / power curves, utilization, efficiency, and hydrogen rate.
+      </div></div>
+    <div class="eq-block"><div class="eq-name" style="color:var(--amber);">Labeled extensions — not validated for prediction</div>
+      <div class="eq-note" style="font-size:11px;line-height:1.7;">
+      • The <b>thermal network</b> and the <b>spatial resolution</b> are illustrative teaching extensions. They require separate scientific validation before any predictive use.<br>
+      • Thermoneutral voltage is fixed at 1.25 V (LHV); real value depends on temperature and fuel.<br>
+      • Gas heat capacity, convection coefficient and ambient loss are representative constants, not measured.
+      </div></div>
+    <div class="eq-block"><div class="eq-name" style="color:var(--red);">Not computed here</div>
+      <div class="eq-note" style="font-size:11px;line-height:1.7;">
+      • 2D/3D resolved transport, detailed degradation mechanisms, radiation heat transfer, seal/edge effects, and real gas-specific heat capacities.<br>
+      • EIS and the porous-microscope / atomic TPB views live in the companion <b>soc_3d_experience.html</b> explorer.<br>
+      • This is a learning experience, not a predictive engineering tool. All progress is local (localStorage); no backend, no real data.
+      </div></div>`;
+}
+
+// ============================================================
+//  EXPORT
+// ============================================================
+function exportState() {
+  const N = twin.N;
+  const profiles = { segment: [], x_fraction: [], T_C: [], j_A_m2: [], E_V: [], xH2: [], xH2O: [], xO2: [], eta_act_fuel_V: [], eta_act_air_V: [], eta_ohm_V: [], eta_conc_V: [] };
+  for (let i = 0; i < N; i++) {
+    profiles.segment.push(i);
+    profiles.x_fraction.push(+(i / (N - 1)).toFixed(4));
+    profiles.T_C.push(+(twin.T[i] - 273.15).toFixed(2));
+    profiles.j_A_m2.push(+twin.j[i].toFixed(1));
+    profiles.E_V.push(+twin.E[i].toFixed(4));
+    profiles.xH2.push(+twin.xH2[i].toFixed(4));
+    profiles.xH2O.push(+twin.xH2O[i].toFixed(4));
+    profiles.xO2.push(+twin.xO2[i].toFixed(4));
+    profiles.eta_act_fuel_V.push(+twin.etaActF[i].toFixed(5));
+    profiles.eta_act_air_V.push(+twin.etaActA[i].toFixed(5));
+    profiles.eta_ohm_V.push(+twin.etaOhm[i].toFixed(5));
+    profiles.eta_conc_V.push(+twin.etaConc[i].toFixed(5));
+  }
+  const payload = {
+    tool: 'SOCView Digital Twin',
+    model: '1D spatially-resolved electrochemistry + illustrative transient thermal (teaching model, not validated)',
+    timestamp: new Date().toISOString(),
+    simTime_s: +state.simTime.toFixed(2),
+    inputs: {
+      mode: state.mode, currentDensity_A_m2: state.currentDensity, inletTemp_C: state.inletTempC,
+      fuelFlow_ml_min: state.fuelFlowMlMin, inletH2_fraction: state.h2FracIn, airFlow_ml_min: state.airFlowMlMin,
+      segments: N, activeArea_m2: GEO.area,
+    },
+    scalars: {
+      terminalVoltage_V: +twin.Vterm.toFixed(4), totalCurrent_A: +twin.Itotal.toFixed(3),
+      powerDensity_W_m2: +twin.powerDensity.toFixed(1), efficiency: +twin.efficiency.toFixed(3),
+      utilization: +twin.util.toFixed(3), h2Rate_ml_min: +twin.h2RateMlMin.toFixed(1),
+      Tavg_C: +twin.TavgC.toFixed(2), Thot_C: +twin.ThotC.toFixed(2), Tcold_C: +twin.TcoldC.toFixed(2),
+      dominantLoss: twin.dominantLoss, limitingCurrent_A_m2: +twin.jLim.toFixed(0),
+    },
+    profiles,
+  };
+  downloadFile('socview-twin-export.json', JSON.stringify(payload, null, 2), 'application/json');
+  showToast('Exported twin state + spatial profiles as JSON');
+}
+
+// ============================================================
+//  TRANSIENT STEP + MAIN LOOP
+// ============================================================
+function simStep(dt) {
+  if (dt <= 0) return;
+  const nSub = Math.max(1, Math.min(20, Math.ceil(dt / 0.5)));
+  const h = dt / nSub;
+  for (let s = 0; s < nSub; s++) {
+    solveElectrical();
+    stepThermal(h);
+    state.simTime += h;
+  }
+  pushTimeSeries();
+}
+
+let lastFrameT = performance.now();
+let plotAccum = 0;
+let hzAccum = 0, hzFrames = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  const now = performance.now();
+  let dt = (now - lastFrameT) / 1000;
+  lastFrameT = now;
+  if (dt > 0.1) dt = 0.1;
+
+  if (state.running && state.simSpeed > 0) simStep(dt * state.simSpeed);
+  updateFlowParticles(dt);
+  controls.update();
+
+  updateRibbon();
+
+  plotAccum += dt; hzAccum += dt; hzFrames++;
+  if (plotAccum >= 0.08) {
+    updateGauges();
+    updateActivePlot();
+    document.getElementById('sim-time').textContent = state.simTime.toFixed(1);
+    plotAccum = 0;
+  }
+  if (hzAccum >= 1.0) {
+    const hz = Math.round(hzFrames / hzAccum);
+    const el = document.getElementById('gauge-hz');
+    if (el) el.textContent = hz + ' fps';
+    hzAccum = 0; hzFrames = 0;
+  }
+
+  composer.render();
+  labelRenderer.render(scene, camera);
+}
+
+// ============================================================
+//  RESIZE + INIT
+// ============================================================
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  labelRenderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
+  updateActivePlot();
+});
+
+function init() {
+  const loadBar = document.getElementById('load-bar');
+  const loadStatus = document.getElementById('load-status');
+  const steps = [
+    ['Building cell stack…', 20],
+    ['Initializing field overlay…', 45],
+    ['Seeding flow particles…', 65],
+    ['Solving initial operating point…', 85],
+    ['Twin online', 100],
+  ];
+  buildRibbon();
+  buildRibbonPosts();
+  buildFlowParticles();
+  initThermal();
+  updateModeUI();
+  updatePlayUI();
+
+  let si = 0;
+  const tick = () => {
+    if (si < steps.length) {
+      loadStatus.textContent = steps[si][0];
+      loadBar.style.width = steps[si][1] + '%';
+      si++;
+      setTimeout(tick, 120);
+    } else {
+      solveElectrical();
+      refreshVisuals();
+      const loading = document.getElementById('loading');
+      loading.classList.add('hidden');
+      setTimeout(() => loading.remove(), 700);
+      lastFrameT = performance.now();
+      animate();
+      setTimeout(() => showToast('Digital twin online — drag to orbit, run a scenario, or open the Contrast Lab'), 800);
+    }
+  };
+  tick();
+}
+init();
+</script>
+</body>
+</html>
